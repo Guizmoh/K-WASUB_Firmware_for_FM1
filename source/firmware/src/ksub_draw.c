@@ -1476,11 +1476,11 @@ static int32_t rb_content(const view_t *v, uint32_t vi, int32_t x, int32_t y0, i
     char b[24], lab[48];
     *sel_y = 0;
     if (vz) {                                   /* the picture (a pattern, a sample: taller) */
-        int32_t ph = big_vis(vi) ? 70 : 58;
+        int32_t ph = vz == VZ_ARP ? 22 : big_vis(vi) ? 70 : 58;   /* (1.2.9b: ARP, a thin band) */
         if (draw && g_vis(y + 4, ph)) {
             int32_t k;
             rb_rrect(x + 4, y + 4, w - 8, ph, 6, g_mix(K_BG, K_PANEL, 90), g_mix(K_BG, K_PANEL, 90));
-            if (!big_vis(vi)) for (k = 1; k < 4; k++) g_rect(x + 4 + (w - 8) * k / 4, y + 6, 1, ph - 4, g_mix(K_BG, K_LINE, 110));
+            if (!big_vis(vi) && vz != VZ_ARP) for (k = 1; k < 4; k++) g_rect(x + 4 + (w - 8) * k / 4, y + 6, 1, ph - 4, g_mix(K_BG, K_LINE, 110));
             draw_visual(vz, x + 6, y + 6, w - 12, ph - 4, 0);
         }
         y += ph + 8;
@@ -1668,7 +1668,7 @@ static void th_ribbon(const view_t *v, uint32_t vi, int classic)
         int32_t ry = cy0 + 2;
         uint32_t vz = VZ_OF[vi];
         if (vz) {
-            int32_t ph = big_vis(vi) ? 50 : 58;   /* (1.0.58: low enough for the four rows) */
+            int32_t ph = vz == VZ_ARP ? 22 : big_vis(vi) ? 50 : 58;   /* (1.0.58: low enough for the four rows; 1.2.9b: ARP, a thin band) */
             rb_rrect(wx + 6, ry, ww - 12, ph, 6, g_mix(K_BG, K_PANEL, 90), g_mix(K_BG, K_PANEL, 90));
             draw_visual(vz, wx + 8, ry + 2, ww - 16, ph - 4, 0);
             ry += ph + 6;

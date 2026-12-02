@@ -775,23 +775,19 @@ go:
 }
 static void note_off(uint32_t n)
 {
-    uint32_t i;
-    if (patch[V_MODE] != VM_POLY) {
-        for (i = 0; i < nheld && held[i] != n; i++) {}
-        if (i >= nheld) return;
-        for (; i + 1u < nheld; i++) held[i] = held[i + 1u];
-        nheld--;
-        if (vo[0].note != n) return;
-        if (nheld) {                            /* back to the key still held, gliding (legato) */
-            vo[0].target = (int32_t)held[nheld - 1u] << 8;
-            vo[0].note = held[nheld - 1u];
-            if (!patch[V_GLIDE]) vo[0].pitch = vo[0].target;
-        } else
-            voice_release(&vo[0]);
-        return;
-    }
-    for (i = 0; i < NVOICE; i++)
+    uint32_t i, mono = patch[V_MODE] != VM_POLY, in = 0;
+    for (i = 0; i < nheld && held[i] != n; i++) {}   /* (the mono keys' list: the key out, whatever the mode now) */
+    if (i < nheld) { in = 1; for (; i + 1u < nheld; i++) held[i] = held[i + 1u]; nheld--; }
+    for (i = mono ? 1u : 0u; i < NVOICE; i++)   /* (1.2.9b: every voice that plays it lets go, also one started in the other mode:
+                                                 * a POLY sound changed to a MONO one under a held key kept that note on) */
         if (vo[i].on && vo[i].gate && vo[i].note == n) voice_release(&vo[i]);
+    if (!mono || vo[0].note != n || !vo[0].gate) return;
+    if (in && nheld) {                          /* back to the key still held, gliding (legato) */
+        vo[0].target = (int32_t)held[nheld - 1u] << 8;
+        vo[0].note = held[nheld - 1u];
+        if (!patch[V_GLIDE]) vo[0].pitch = vo[0].target;
+    } else
+        voice_release(&vo[0]);
 }
 
 /* the modulation of one voice for one block: param units x 256 (or Q8 semitones for the pitch) */

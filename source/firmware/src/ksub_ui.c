@@ -3215,11 +3215,15 @@ static void on_enc(uint32_t e, int32_t d)
         if (e == ENC_SELECT) { view_step(d > 0 ? 1 : -1); g_force = 1; return; }
         if (e == ENC_ALGORITHM) {
             uint32_t k, n;
+            static uint8_t home_tag;            /* (1.2.9b: HOME's own kind; the preset lists' CAT filter left as it was) */
+            uint8_t keep = pre_tag;
             if (!tag_ok) tags_make();
-            pre_tag = (uint8_t)(((int32_t)pre_tag - 1 + (d > 0 ? 1 : -1) + (int32_t)NTAG) % (int32_t)NTAG + 1);   /* (round the kinds, ALL left out) */
+            home_tag = (uint8_t)(((int32_t)home_tag - 1 + (d > 0 ? 1 : -1) + (int32_t)NTAG) % (int32_t)NTAG + 1);   /* (round the kinds, ALL left out) */
+            pre_tag = home_tag;
             for (n = 0; n < NFACTORY; n++) { k = (set.bank ? 0u : set.idx + 1u + n) % NFACTORY; if (pre_match(0, k)) break; }
+            pre_tag = keep;
             if (n < NFACTORY) { load_preset(0, k); pre_cur[0] = (uint8_t)k; }
-            { char t[24]; str_cat(str_cat(t, "TYPE: "), L_TAG[pre_tag]); toast(t); }
+            { char t[24]; str_cat(str_cat(t, "TYPE: "), L_TAG[home_tag]); toast(t); }
             g_force = 1;
             return;
         }
