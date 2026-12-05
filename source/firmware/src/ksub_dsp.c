@@ -683,7 +683,8 @@ typedef struct {
     uint32_t age;
 } voice_t;
 static voice_t vo[NVOICE];
-static uint8_t held[16], nheld;                 /* the keys held, the last on top (mono) */
+static uint8_t held[16], nheld;
+static uint32_t kn_on[4];                       /* (the notes that note_on started, to end with note_off whatever the mode then: 1.2.10b) */                 /* the keys held, the last on top (mono) */
 static uint32_t vage;
 #define SM_GRAIN 1024u                          /* SPEED: a grain, in samples played (two, half a grain apart) */
 static inline int32_t sm_read(const uint8_t *d, uint32_t pos, uint32_t e)   /* OSC C: the sample at pos (Q16), between two */
@@ -1604,11 +1605,12 @@ static void voices_render(int32_t *dst, uint32_t n, uint32_t t0, uint32_t budget
         if (t == EV_ON) {
             if (sqb && !sq_rec) sq_tr = (int32_t)a - 60;   /* (the SEQ plays: the keys transpose it) */
             else if (perf.ar_on && !sqr) ar_add(a);
-            else note_on(a, b);
+            else { note_on(a, b); kn_on[a >> 5] |= 1u << (a & 31u); }
         } else if (t == EV_OFF) {
+            if (kn_on[a >> 5] >> (a & 31u) & 1u) { kn_on[a >> 5] &= ~(1u << (a & 31u)); note_off(a); }   /* (1.2.10b: a note started as a note
+                                                 * ends as one, the ARP or the SEQ's transpose turned on in between: it stayed on) */
             if (sqb && !sq_rec) {}
             else if (perf.ar_on && !sqr) ar_del(a);
-            else note_off(a);
         } else if (t == EV_SEQ) {
             sq_off();
             sq_play = (uint8_t)a;
@@ -1619,7 +1621,7 @@ static void voices_render(int32_t *dst, uint32_t n, uint32_t t0, uint32_t budget
             dk_tick = 0xFFFFFFFFu; dk_step = 0xFFFFFFFFu; dk_nx_i = 0xFFFFFFFFu; dk_last = 0; dk_show = 0xFF;
             sq_lkm = 0;                         /* (no lock past the play) */
             if (a && b) ks_beats = 0;           /* (the internal clock: from the bar, the LFOs too) */
-        } else if (t == EV_PANIC) { for (k = 0; k < NVOICE; k++) { vo[k].on = 0; vo[k].ea.st = 0; vo[k].ea.lv = 0; } nheld = 0; ar_n = 0; sq_note = 0xFF; }
+        } else if (t == EV_PANIC) { for (k = 0; k < NVOICE; k++) { vo[k].on = 0; vo[k].ea.st = 0; vo[k].ea.lv = 0; } nheld = 0; kn_on[0] = kn_on[1] = kn_on[2] = kn_on[3] = 0; ar_n = 0; sq_note = 0xFF; }
         else if (t == EV_SYNC) ks_beats = a ? b * 699051u : 0u;   /* (the MIDI clock: its tick, 1/24 beat) */
         else if (t == EV_DRUM) { dk_trig_at[a % NDK] = 0; dk_trig_vel[a % NDK] = (uint8_t)b; dk_lkm[a % NDK] = 0; dk_rn[a % NDK] = 0; }   /* (a key: the sound as set, no locks) */
     }

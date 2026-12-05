@@ -1653,7 +1653,8 @@ static void dk_key_up(uint32_t k)
 
 /* ---- SEQ BASS (its view, no REC, no window): the WHITE keys are the steps of the page shown (OCT- / OCT+ the page), as on
  * DRUMS; a key held + K1 NOTE, K2 LENGTH, K3 CONDITION, K4 VELOCITY (fl bits 3-7); a key tapped turns its step on / off (1.0.60) */
-static uint8_t sb_hold, sb_used, sb_was;
+static uint8_t sb_hold, sb_used, sb_was, sb_prev = 0xFF;   /* (sb_prev: the step's note sounding as a preview, 0xFF none; 1.2.10b) */
+static void sb_prev_set(uint32_t n) { if (sb_prev != 0xFFu) ev_push(EV_OFF, sb_prev, 0); sb_prev = (uint8_t)n; if (n != 0xFFu) ev_push(EV_ON, n, 100); }
 static void edit_item(uint32_t id, int32_t d);
 static int sb_view(void) { return page == PG_FILT && vidx() == V_SEQ && !win && !ask_on && !C3_ON && !sq_rec; }
 static void sb_key(uint32_t k, int down)
@@ -1668,10 +1669,10 @@ static void sb_key(uint32_t k, int down)
         if (s >= sq_len()) { toast("PAST THE PATTERN'S END"); return; }
         sq_cur_step = (uint8_t)s; sb_hold = (uint8_t)(s + 1u); sb_used = 0; sb_was = (uint8_t)(*f & SF_ON);
         if (!sb_was) { *f |= SF_ON; sq_edited(); sqx_touch(); }
-        if (!sq_play) ev_push(EV_ON, 24u + *sq_np(kk, s), 100);
+        if (!sq_play) sb_prev_set(24u + *sq_np(kk, s));
         g_force = 1;
     } else if (sb_hold == s + 1u) {
-        if (!sq_play) ev_push(EV_OFF, 24u + *sq_np(kk, s), 0);
+        sb_prev_set(0xFFu);                     /* (the note that sounds, whatever the step holds now or PLAY: 1.2.10b) */
         if (sb_was && !sb_used) { *f &= (uint8_t)~SF_ON; sq_edited(); sqx_touch(); }
         sb_hold = 0; g_force = 1;
     }
@@ -1681,7 +1682,7 @@ static void sb_knob(uint32_t w, int32_t d)     /* (a step held: its note, length
     static const uint8_t SK[3] = {G_SQ_NOTE, G_SQ_GATE, G_SQ_COND};
     char t[24];
     sb_used = 1;
-    if (w < 3u) { uint32_t kk = perf.cur % SQ_NPAT, s = sq_cur_step; if (!sq_play && w == 0u) ev_push(EV_OFF, 24u + *sq_np(kk, s), 0); edit_item(SK[w], d); if (!sq_play && w == 0u) ev_push(EV_ON, 24u + *sq_np(kk, s), 100); return; }
+    if (w < 3u) { uint32_t kk = perf.cur % SQ_NPAT, s = sq_cur_step; edit_item(SK[w], d); if (!sq_play && w == 0u) sb_prev_set(24u + *sq_np(kk, s)); return; }
     {
         uint8_t *f = sq_fp(perf.cur % SQ_NPAT, sq_cur_step);
         int32_t v = *f >> 3 ? *f >> 3 : *f & SF_ACC ? 31 : 22;
@@ -1928,6 +1929,7 @@ static void sq_paste(void)
     { char t[24], *b = str_cat(t, "P"); b = fmt_u(b, src + 1u, 2); b = str_cat(b, full ? " PASTED, LOCKS FULL" : " PASTED IN P"); if (!full) fmt_u(b, dst + 1u, 2); toast(t); }
     g_force = 1;
 }
+static void notes_all_off(void);
 static void item_set(uint32_t id, int32_t v)
 {
     int32_t lo, hi;
@@ -2100,7 +2102,7 @@ static void item_set(uint32_t id, int32_t v)
         return;
     }
     switch (id) {
-    case G_MIDICH: set.midich = (uint8_t)v; break;
+    case G_MIDICH: if (set.midich != (uint8_t)v) { notes_all_off(); ev_push(EV_PANIC, 0, 0); } set.midich = (uint8_t)v; break;   /* (1.2.10b: the notes in from the old channel would never hear their NOTE OFF) */
     case G_BPM: set.bpm10 = (uint16_t)v; ks_bpm10 = (uint32_t)v; break;
     case G_CLOCK: set.clock = (uint8_t)v; break;
     case G_SYNC: set.sync = (uint8_t)v; ks_sync = (uint8_t)v; break;
@@ -3606,13 +3608,13 @@ static void ui_input(void)
                 uint32_t w;
                 for (w = 0; w < 8u && PK_WHITE[w] != k; w++) {}
                 if (w < 8u) { wob_tap(w); hb.used = 1; }
-            }
+            } else if (!(now & m) && (prev_keys & m) && phys[key_note[k]]) key_up(key_note[k]);   /* (1.2.10b: a note held from before: let go) */
             continue;
         }
         if (win == 6u || (win == 7u && (fm1_in.buttons >> BTN_OCT_UP & 1u))) {   /* FX PADS (PERFORM: OCT+ held): a key is a pad */
             if (hb.b == BTN_OCT_UP) hb.used = 1;
             if ((ne & m) || ((now & m) && !(prev_keys & m))) { if (win == 6u) pad_quant(k, 1); else pad_key(k, 1); }
-            else if (!(now & m) && (prev_keys & m)) { if (win == 6u) pad_quant(k, 0); else pad_key(k, 0); }
+            else if (!(now & m) && (prev_keys & m)) { if (win == 6u) pad_quant(k, 0); else pad_key(k, 0); if (phys[key_note[k]]) key_up(key_note[k]); }   /* (1.2.10b: a note held before the pads: let go) */
             continue;
         }
         if ((ne & m) || ((now & m) && !(prev_keys & m))) {
@@ -3624,6 +3626,7 @@ static void ui_input(void)
         } else if (!(now & m) && (prev_keys & m))
             key_up(key_note[k]);
     }
+    if (sb_prev != 0xFFu && (!sb_view() || !sb_hold)) { sb_prev_set(0xFFu); sb_hold = 0; }   /* (1.2.10b: the view left with a step held: its preview stops) */
     prev_keys = now;
     kb_down = now;
 }
