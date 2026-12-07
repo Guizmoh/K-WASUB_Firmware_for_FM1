@@ -128,6 +128,7 @@ static volatile uint8_t lfx_fres = 40, lfx_pump, lfx_prate, lfx_stut, lfx_tape, 
 static int32_t dive_p;                          /* PITCH DIVE now, 1/256 semitone (down) */
 static volatile uint32_t ks_bpm10 = 1400;       /* tempo x 10 */
 static volatile int32_t ks_wheel, ks_press, ks_bend;   /* Q15 */
+static volatile uint8_t ks_click;               /* (1.2.11b) the METRONOME sounds now (the UI says when: recording, or playing) */
 static volatile uint32_t ks_beats;              /* Q24 beats, kept modulo 48 beats (every division fits) */
 static volatile uint8_t ks_sounding;
 static int16_t scope[512];                      /* the output, one sample in 4 (the PLAY page draws it) */
@@ -1565,6 +1566,15 @@ static void dk_render(uint32_t n)               /* the drums for this block -> d
     }
     if (kit == DK_DUB && !(dk.pad & 0x40u)) dk_echo(n);   /* (DUB ECHO OFF: the kit dry) */
     else de.on = 0;
+    {                                           /* (1.2.11b) the METRONOME: a short tick on each beat, higher on the bar's first */
+        static uint32_t last = 0xFFFFFFFFu, ph, inc;
+        static int32_t amp;
+        uint32_t b = ks_beats >> 24;
+        if (!ks_click || !sq_play) last = 0xFFFFFFFFu;
+        else if (b != last) { last = b; ph = 0; inc = b % 4u ? 1600u * 97391u : 2400u * 97391u;   /* (97391: 2^32 / 44100)*/ amp = b % 4u ? 9000 : 13000; }
+        if (amp > 40)
+            for (i = 0; i < n; i++) { dkb[i] += mul15(sin32(ph), amp); ph += inc; amp -= amp >> 8; }   /* (about 30 ms) */
+    }
 }
 
 static void seq_clock(uint32_t beats)

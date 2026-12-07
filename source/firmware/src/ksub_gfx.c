@@ -145,6 +145,7 @@ static const ks_font_t *const FAMS[NFONT][5] = {{&F_XS, &F_S, &F_M, &F_B, &F_L},
                                            {&F_TXS, &F_TS, &F_TM, &F_B, &F_L}};
 static uint8_t g_bold;                          /* (drawn twice, a pixel apart: none of the three now) */
 static const ks_font_t *tf[5] = {&F_XS, &F_S, &F_M, &F_B, &F_L};
+static const ks_font_t *tf_hint;
 static void font_set(uint32_t f, uint32_t zoom)   /* (SKY: always SANS, the most readable) */
 {
     uint32_t i;
@@ -154,6 +155,7 @@ static void font_set(uint32_t f, uint32_t zoom)   /* (SKY: always SANS, the most
     if (zoom && !f) { tf[1] = &F_FZS; tf[2] = &F_FZM; }
     else if (zoom) { tf[1] = FAMS[f][2]; tf[2] = &F_FZM; }   /* (OUTFIT, TEKTUR: S as their M, M as SANS's bigger M) */
     g_bold = 0;
+    tf_hint = zoom ? FAMS[f][1] : FAMS[f][0];   /* (1.2.11b: LOUPE: the hints and subtitles a size up, where they fit) */
 }
 #define T_XS tf[0]
 #define T_S tf[1]
@@ -326,6 +328,8 @@ static void g_text_r(const ks_font_t *f, int32_t xr, int32_t y, const char *s, u
 static void g_text_c(const ks_font_t *f, int32_t xc, int32_t y, const char *s, uint16_t c) { g_text(f, xc - g_text_w(f, s) / 2, y, s, c); }
 
 static char *str_cat(char *p, const char *s) { while (*s) *p++ = *s++; *p = 0; return p; }
+static int32_t g_text_w(const ks_font_t *f, const char *s);
+static const ks_font_t *g_hint(const char *t, int32_t w) { return tf_hint && tf_hint != tf[0] && g_text_w(tf_hint, t) <= w ? tf_hint : tf[0]; }   /* (a hint, a subtitle: bigger with the LOUPE when it fits w) */
 static const ks_font_t *g_fit(const ks_font_t *f, const char *t, int32_t w)   /* f, or the next size down that fits w */
 {
     int32_t i;

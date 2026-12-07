@@ -1143,7 +1143,7 @@ static void th_glow(const view_t *v, uint32_t vi)
         g_hgrad(6, 20, 228, 2, K_LIME, K_BG);
     }
     g_text(T_L, 8, 25, ti, K_WHITE);
-    g_text(T_XS, 8, 49, sub, v->lay == LY_LIST && page == PG_FX ? K_ORANGE : K_GREY);
+    g_text(g_hint(sub, 224), 8, 49, sub, v->lay == LY_LIST && page == PG_FX ? K_ORANGE : K_GREY);
     if (v->lay == LY_PLAY) {
         p = t;
         if (hold) p = str_cat(p, "HOLD \xB7 ");
@@ -1173,7 +1173,7 @@ static void th_glow(const view_t *v, uint32_t vi)
     if (g_vis(218, 20)) {
         g_hgrad(6, 220, 228, 1, K_BG, g_mix(K_BG, K_LIME, 160));
         if (ff) str_cat(fb, ff); else foot_text(v, fb, 180);
-        g_text(T_XS, 8, 226, fb, K_FOOT);
+        g_text(g_hint(fb, 180), 8, 226, fb, K_FOOT);
         g_text_r(T_XS, 232, 226, v->tag, K_LIME);
     }
 }
@@ -1224,7 +1224,7 @@ static void th_tech(const view_t *v, uint32_t vi)
     } else {                                    /* no picture: the title, and the row chosen, big */
         uint32_t id = v->n ? v->it[c] : I_NONE;
         g_text(T_L, 10, 24, ti, K_WHITE);
-        g_text(T_XS, 10, 50, sub, K_GREY);
+        g_text(g_hint(sub, 222), 10, 50, sub, K_GREY);
         if (id != I_NONE) {
             item_text(id, b);
             g_text(T_XS, 10, 76, item_name(id), K_LIME);
@@ -1303,7 +1303,7 @@ static void th_studio(const view_t *v, uint32_t vi)
         g_text(T_XS, 5, 31, cat_tr(v->cat), K_LIME);
         view_dots(235, 32);
         g_text(T_B, 5, 41, ti, K_WHITE);
-        g_text(T_XS, 5, 59, sub, K_MOD);
+        g_text(g_hint(sub, 230), 5, 59, sub, K_MOD);
     }
     if (v->lay == LY_PLAY) {                    /* scope, then the four macros as long bars in the knobs' colours */
         draw_visual(VZ_SCOPE, 3, 70, 234, 44, 1);
@@ -1335,7 +1335,7 @@ static void th_studio(const view_t *v, uint32_t vi)
     }
     if (g_vis(222, 12)) {
         if (ff) str_cat(fb, ff); else foot_text(v, fb, 200);
-        g_text(T_XS, 5, 226, fb, K_FOOT);
+        g_text(g_hint(fb, 200), 5, 226, fb, K_FOOT);
         g_text_r(T_XS, 235, 226, v->tag, K_CYAN);
     }
 }
@@ -1358,18 +1358,18 @@ static void th_pure(const view_t *v, uint32_t vi)
     }
     if (v->lay == LY_PRESET || v->lay == LY_SAVE || v->lay == LY_SYS || !vz) {   /* lists: rows under the title */
         g_text(T_B, 8, 22, ti, K_WHITE);
-        g_text(T_XS, 8, 40, sub, K_GREY);
+        g_text(g_hint(sub, 224), 8, 40, sub, K_GREY);
         if (v->lay == LY_PRESET) presets_g(vi - PAGE_V0[PG_PRE], 6, 52, 228, 28, 32, 5, T_S);
         else if (v->lay == LY_SAVE) save_g(8, 70, 228, 22);
         else rows_g(v, 6, 52, 226, 24, 29, 6, T_S);
-        if (g_vis(222, 12)) { char fb[64]; const char *ff = foot_fixed(vi); if (ff) str_cat(fb, ff); else foot_text(v, fb, 220); g_text(T_XS, 8, 228, fb, K_FOOT); }
+        if (g_vis(222, 12)) { char fb[64]; const char *ff = foot_fixed(vi); if (ff) str_cat(fb, ff); else foot_text(v, fb, 220); g_text(g_hint(fb, 224), 8, 228, fb, K_FOOT); }
         return;
     }
     if (g_vis(20, 28)) {                        /* the title between chevrons */
         g_text(T_M, 6, 23, "<", K_GREY);
         g_text_r(T_M, 234, 23, ">", K_GREY);
         g_text_c(T_B, 120, 21, ti, K_WHITE);
-        g_text_c(T_XS, 120, 39, sub, K_GREY);
+        g_text_c(g_hint(sub, 228), 120, 39, sub, K_GREY);
     }
     draw_visual(vz, 6, 49, 228, 76, 1);
     for (i = 0; i < 4u; i++) {                  /* the four knobs as rings */
@@ -1609,8 +1609,8 @@ static void hint_overlay(const view_t *v, uint32_t vi)   /* (the themes with no 
     for (y = 204; y < 238; y++) if (g_vis(y, 1)) for (x = 4; x < 236; x++) g_pxa(x, y, K_BG, y == 204 || y == 237 ? 140u : 200u);
     g_rect(4, 204, 232, 1, g_mix(K_BG, K_LIME, 160));
     if (ff) str_cat(fb, ff); else foot_text(v, fb, 224);
-    g_text_c(g_fit(T_XS, fb, 226), 120, 209, fb, K_WHITE);
-    g_text_c(g_fit(T_XS, l2, 226), 120, 223, l2, K_LIME);
+    g_text_c(g_hint(fb, 226) == T_XS ? g_fit(T_XS, fb, 226) : g_hint(fb, 226), 120, 209, fb, K_WHITE);
+    g_text_c(g_hint(l2, 226) == T_XS ? g_fit(T_XS, l2, 226) : g_hint(l2, 226), 120, 223, l2, K_LIME);
 }
 static void th_ribbon(const view_t *v, uint32_t vi, int classic)
 {
@@ -1646,7 +1646,7 @@ static void th_ribbon(const view_t *v, uint32_t vi, int classic)
     rb_rrect(wx + 1, wy + 1, ww - 2, 26, 7, g_mix(K_PANEL, K_LIME, 90), K_PANEL);   /* its head: the title, what it is */
     g_clip(wx + 2, wy + 1, wx + ww - 2, wy + 27);
     g_text(g_fit(T_M, ti, ww - 16), wx + 8, wy + 4, ti, K_WHITE);
-    g_text(g_fit(T_XS, sub, ww - 16), wx + 8, wy + 17, sub, K_LIME);
+    g_text(g_hint(sub, ww - 16) == T_XS ? g_fit(T_XS, sub, ww - 16) : g_hint(sub, ww - 16), wx + 8, wy + 17, sub, K_LIME);
     g_clip(wx + 2 > 0 ? wx + 2 : 0, cy0, wx + ww - 2 < 240 ? wx + ww - 2 : 240, cy1);
     if (stack) {                                /* RIBBON: the tall page, scrolled to the row chosen */
         tall = rb_content(v, vi, wx, cy0, ww - 4, 0, &sel_y);
@@ -1706,7 +1706,7 @@ static void th_rack(const view_t *v, uint32_t vi)
         g_text(T_S, 37, 4, cat_tr(v->cat), K_LIME);
         view_dots(batt_draw(235, 5, v->lay == LY_SYS) - 6, 6);
         g_text(T_L, 37, 17, ti, K_WHITE);
-        g_text(T_XS, 37, 40, sub, K_GREY);
+        g_text(g_hint(sub, 196), 37, 40, sub, K_GREY);
     }
     if (v->lay == LY_PLAY) {
         uint32_t c = cursor[vi];
@@ -1729,7 +1729,7 @@ static void th_rack(const view_t *v, uint32_t vi)
         rows_g(v, 35, 51, 197, 24, 26, 6, T_M);
     if (g_vis(222, 12)) {
         if (ff) str_cat(fb, ff); else foot_text(v, fb, 190);
-        g_text(T_XS, 37, 228, fb, K_FOOT);
+        g_text(g_hint(fb, 190), 37, 228, fb, K_FOOT);
     }
 }
 
@@ -1786,7 +1786,7 @@ static void draw_c3(void)
             } else ti = view_title(PAGE_V0[page], t, sub);
             g_text(T_XS, 6, 3, c->title, c3c(0));
             g_text(T_B, 6, 13, ti, K_WHITE);
-            g_text(T_XS, 6, 33, sub, K_GREY);
+            g_text(g_hint(sub, 228), 6, 33, sub, K_GREY);
             p = str_cat(b, PAGE_SHORT[page]);
             str_cat(p, " \xB7 SEL: MORE");
             g_text_r(T_XS, 234, 3, b, K_GREY);
@@ -1838,7 +1838,7 @@ static void win_head(const char *ti, const char *sub, const char *k)
     g_text(T_XS, 6, 3, k, K_LIME);
     g_text_r(T_XS, 234, 3, win == 7u ? "SEL: MORPH X/Y" : win == 4u ? "SEL: FX LIVE" : win == 1u ? "SEL: MACROS" : win == 2u ? "SEL: MORPH A/B" : "SEL: BACK", K_GREY);
     g_text(T_B, 6, 13, ti, K_WHITE);
-    g_text(T_XS, 6, 31, sub, K_GREY);
+    g_text(g_hint(sub, 228), 6, 31, sub, K_GREY);
 }
 static void win_row(int32_t y, const char *kn, uint32_t id, int sel, int on, int bip)
 {
