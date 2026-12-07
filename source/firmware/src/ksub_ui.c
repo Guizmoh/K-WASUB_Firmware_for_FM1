@@ -3068,21 +3068,23 @@ static void on_button(uint32_t b)
         if ((fm1_in.buttons & 3u) == 3u) { panic_all(); break; }
         if (sb_view()) {                        /* SEQ BASS: OCT- / OCT+ the page of 16 steps (1.0.60) */
             uint32_t len = sq_len(), np = (len + 15u) / 16u, pg = sq_cur_step / 16u;
-            char t[16], *p;
+            char t[40], *p;
             pg = b == BTN_OCT_UP ? (pg + 1u) % np : (pg + np - 1u) % np;
             sq_cur_step = (uint8_t)(pg * 16u + sq_cur_step % 16u);
             if (sq_cur_step >= len) sq_cur_step = (uint8_t)(len - 1u);
-            p = fmt_u(str_cat(t, "PAGE "), pg + 1u, 0); p = str_cat(p, "/"); fmt_u(p, np, 0);
+            p = fmt_u(str_cat(t, "PAGE "), pg + 1u, 0); p = str_cat(p, "/"); p = fmt_u(p, np, 0);
+            if (b == BTN_OCT_DOWN) str_cat(p, " \xB7 HOLD + BLACK 10: CLEAR");   /* (1.2.12b: the way to clear the pattern, said where it is done) */
             toast(t); g_force = 1;
             break;
         }
         if (dk_view()) {                        /* DRUMS: OCT- / OCT+ the page of 16 steps */
             uint32_t len = dk_len(), np = (len + 15u) / 16u, pg = dk_cur / 16u;
-            char t[16], *p;
+            char t[40], *p;
             pg = b == BTN_OCT_UP ? (pg + 1u) % np : (pg + np - 1u) % np;
             dk_cur = (uint8_t)(pg * 16u + dk_cur % 16u);
             if (dk_cur >= len) dk_cur = (uint8_t)(len - 1u);
-            p = fmt_u(str_cat(t, "PAGE "), pg + 1u, 0); p = str_cat(p, "/"); fmt_u(p, np, 0);
+            p = fmt_u(str_cat(t, "PAGE "), pg + 1u, 0); p = str_cat(p, "/"); p = fmt_u(p, np, 0);
+            if (b == BTN_OCT_DOWN) str_cat(p, " \xB7 HOLD + BLACK 10: CLEAR");   /* (1.2.12b: the way to clear the pattern, said where it is done) */
             toast(t);
             break;
         }
@@ -3912,7 +3914,8 @@ static void app_init(void)
         set.askv = 15; set_dirty = 1; set_ms = fm1_ms;
     }
     if (set.askv == 15u) { set.mclk |= 2u; set.askv = 16; set_dirty = 1; set_ms = fm1_ms; }
-    if (set.askv == 16u) { set.click = 1; set.askv = 17; set_dirty = 1; set_ms = fm1_ms; }   /* (1.2.11b: the METRONOME while recording, once) */   /* (1.2.4b: MIDI OUT sends the keys, once) */
+    if (set.askv == 16u) { set.click = 1; set.askv = 17; set_dirty = 1; set_ms = fm1_ms; }   /* (1.2.11b: the METRONOME while recording, once) */
+    if (set.askv == 17u) { set.zoom = 1; font_set(set.font, set.zoom); set.askv = 18; set_dirty = 1; set_ms = fm1_ms; }   /* (1.2.12b: the LOUPE on, once, for everyone: the hints and subtitles grow with it) */   /* (1.2.4b: MIDI OUT sends the keys, once) */
     load_preset(set.bank, set.idx);
     if (set.asave && work.magic == WK_MAGIC && work.sum == wk_sum() && work.bank == set.bank && work.idx == set.idx) {   /* AUTOSAVE: the sound as it was left */
         int8_t p[NP_MAX];

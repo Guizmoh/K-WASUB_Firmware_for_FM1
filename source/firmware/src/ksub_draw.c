@@ -1600,7 +1600,7 @@ static uint32_t hint_vi = 0xFFFFu, hint_ms;
 static void hint_overlay(const view_t *v, uint32_t vi)   /* (the themes with no footer) what the knobs do, then the buttons: see-through, at the bottom */
 {
     const char *ff = foot_fixed(vi), *l2 = v->lay == LY_PRESET ? "SAVE: NEXT LIST \xB7 SAVE HELD: FAVORITE" :
-                     v->lay == LY_SAVE ? "SAVE HELD: WRITE \xB7 SEL: LOAD \xB7 SAVE: SOUNDS" : "SELECT: ROW \xB7 ALGO: VALUE \xB7 SAVE: SAVE";
+                     v->lay == LY_SAVE ? "SAVE HELD: WRITE \xB7 SEL: LOAD \xB7 SAVE: SOUNDS" : vi == V_SEQ || vi == V_DRUM ? "OCT- HELD + BLACK 10: CLEAR THE PATTERN" : "SELECT: ROW \xB7 ALGO: VALUE \xB7 SAVE: SAVE";   /* (1.2.12b: SEQ BASS, DRUMS: how to clear) */
     char fb[64];
     int32_t y, x;
     if (vi != hint_vi) { hint_vi = vi; hint_ms = fm1_ms; }
