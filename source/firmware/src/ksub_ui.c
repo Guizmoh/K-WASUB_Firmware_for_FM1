@@ -33,7 +33,7 @@ enum { I_L1RATE = 140, I_L2RATE, I_ABMIX, G_MIDICH, G_BPM, G_CLOCK, G_OCT, G_MUT
        G_NEWSONG,                                                                    /* SYSTEM: NEW SONG (the sound, every pattern, the locks and the automation back to empty) */
        G_L3_RATE, G_L3_DEP, G_L3_SHP, G_L3_DST, G_L3_SYNC,                           /* LFO 3 (in the settings: whatever the patch) */
        G_DK_KSAT, G_DK_SNAP, G_DK_ECHO,                                              /* DRUMS: KICK DRIVE, SNAPPY, DUB ECHO (1.0.32, in dk.pad) */
-       G_MIDIMON, G_MIDIRT,                                                          /* MIDI: the last message that came in, and the last system one (1.0.46) */
+       G_MIDIMON, G_CLEAR,                                                           /* MIDI: the last messages that came in (1.0.46); CLEAR (1.2.13b: the id of the old LAST START / STOP row, now in MIDI MONITOR's) */
        G_SQ_COPY, G_SQ_CHAIN, G_SQ_CHPOS, G_SQ_CHPAT,                                /* SEQ BASS (1.0.53): COPY / PASTE a pattern; the CHAIN, its place, the pattern there */
        G_GR_STYLE, G_GR_DENS, G_GR_VAR, G_GR_FILL, G_GR_SCALE, G_GR_ROOT, G_GR_BDENS, G_GR_BOCT, G_GR_BSLIDE, G_GR_KICK, G_GR_LEN,   /* GROOVE (1.2.0b; MUTATE, its LOCK and the WOBBLE RECIPE took the unused CORES, FIRMWARE and ENGINES ids) */
        G_LAST_ID,
@@ -58,12 +58,12 @@ static const view_t VIEWS[] = {               /* (1.2.0b: fewer pages, the main 
     {LY_BOX, "AMP ENVELOPE", 4, {AE_A, AE_D, AE_S, AE_R}, "ENV"},
     {LY_BOX, "MOD ENVELOPE", 4, {ME_A, ME_D, ME_AMT, ME_DST}, "ENV"},
     {LY_LIST, "FILTER", 11, {F_CUT, F_RES, F_ENV, F_TYPE, F_DRV, F_KEY, F_VEL, FE_A, FE_D, FE_S, FE_R}, "FX"},   /* (SEL: the filter, its modulation and its envelope in one) */
-    {LY_LIST, "SEQ BASS", 19, {G_SQ_PRESET, G_SQ_LEN, G_SQ_STEP, G_SQ_NOTE, G_SQ_GATE, G_SQ_TYPE, G_SQ_PROB, G_SQ_COND, G_SQ_PAT, G_SQ_SWING, G_CLICK, G_SQ_RATE, G_SQ_ON,
-                               G_SQ_COPY, G_SQ_LKP, G_SQ_LKV, G_SQ_CHAIN, G_SQ_CHPOS, G_SQ_CHPAT}, "SEQ"},   /* (PRESET and LENGTH first; 1.2.11b: the everyday rows, then COPY, the locks and the CHAIN at the bottom) */
-    {LY_LIST, "DRUMS", 20, {G_DK_LVL, G_DK_TUNE, G_DK_DEC, G_DK_TONE, G_DK_PAT, G_DK_PRE, G_DK_KIT, G_DK_LEN, G_DK_TRK, G_DK_STEP, G_DK_HIT, G_DK_PROB, G_DK_COND,
-                            G_DK_VOL, G_DK_KSAT, G_DK_SNAP, G_DK_ECHO, G_DK_MODE, G_DK_SWING, G_CLICK}, "SEQ"},   /* (black keys: the track, white: its steps, OCT: the page; K1-K4 the sound, then the pattern) */
-    {LY_LIST, "GROOVE", 14, {G_GR_STYLE, G_GR_DENS, G_GR_VAR, G_GR_FILL, G_DK_KIT, G_GR_SCALE, G_GR_ROOT, G_GR_BDENS, G_GR_BOCT, G_GR_BSLIDE, G_GR_KICK,
-                             G_GR_LEN, G_SQ_SWING, G_BPM}, "SEQ"},   /* (1.2.0b; 1.2.1b: SEQ's last view, the drum KIT in it too) */
+    {LY_LIST, "SEQ BASS", 20, {G_SQ_PRESET, G_SQ_LEN, G_SQ_STEP, G_SQ_NOTE, G_SQ_GATE, G_SQ_TYPE, G_SQ_PROB, G_SQ_COND, G_SQ_PAT, G_SQ_SWING, G_CLICK, G_SQ_RATE, G_SQ_ON,
+                               G_SQ_COPY, G_SQ_LKP, G_SQ_LKV, G_SQ_CHAIN, G_SQ_CHPOS, G_SQ_CHPAT, G_CLEAR}, "SEQ"},   /* (PRESET and LENGTH first; 1.2.11b: the everyday rows, then COPY, the locks and the CHAIN at the bottom) */
+    {LY_LIST, "DRUMS", 21, {G_DK_LVL, G_DK_TUNE, G_DK_DEC, G_DK_TONE, G_DK_PAT, G_DK_PRE, G_DK_KIT, G_DK_LEN, G_DK_TRK, G_DK_STEP, G_DK_HIT, G_DK_PROB, G_DK_COND,
+                            G_DK_VOL, G_DK_KSAT, G_DK_SNAP, G_DK_ECHO, G_DK_MODE, G_DK_SWING, G_CLICK, G_CLEAR}, "SEQ"},   /* (black keys: the track, white: its steps, OCT: the page; K1-K4 the sound, then the pattern) */
+    {LY_LIST, "GROOVE", 15, {G_GR_STYLE, G_GR_DENS, G_GR_VAR, G_GR_FILL, G_DK_KIT, G_GR_SCALE, G_GR_ROOT, G_GR_BDENS, G_GR_BOCT, G_GR_BSLIDE, G_GR_KICK,
+                             G_GR_LEN, G_SQ_SWING, G_BPM, G_CLEAR}, "SEQ"},   /* (1.2.0b; 1.2.1b: SEQ's last view, the drum KIT in it too) */
     {LY_LFO, "LFO 1 \xB7 WOBBLE", 10, {I_L1RATE, L1_DEP, L1_SHP, L1_DST, G_GRID, G_WOB_RCP, L1_SYNC, L1_TRIG, L1_PH, L1_SMO}, "LFO"},
     {LY_LFO, "LFO 2 \xB7 MOTION", 9, {I_L2RATE, L2_DEP, L2_SHP, L2_DST, G_GRID, L2_SYNC, L2_TRIG, L2_PH, L2_SMO}, "LFO"},
     {LY_LIST, "LFO 3 \xB7 GLOBAL", 5, {G_L3_RATE, G_L3_DEP, G_L3_SHP, G_L3_DST, G_L3_SYNC}, "LFO"},   /* (1.0.17: the third LFO, whatever the patch) */
@@ -82,7 +82,7 @@ static const view_t VIEWS[] = {               /* (1.2.0b: fewer pages, the main 
     {LY_SYS, "GLOBAL SETUP", 19, {G_BPM, V_MODE, V_GLIDE, G_DEEP, G_GRID, G_THEME, G_PAL, G_FONT, G_UI, G_ZOOM, G_BRI, G_QLFO, G_ASAVE, G_LANG, G_NORM, V_BEND, V_VEL,
                                   G_CLICK, G_C3COL}, "SYSTEM"},   /* (1.2.0b: the display's rows here too) */
     {LY_SYS, "ADVANCED", 6, {G_CPU, G_RST, G_ACCEL, G_ASK, G_CON, G_NEWSONG}, "SYSTEM"},
-    {LY_SYS, "MIDI", 10, {G_MLEARN, G_MMAP, G_MIDICH, G_CLOCK, G_MSTART, G_MPROG, G_MCLK, G_SYNC, G_MIDIMON, G_MIDIRT}, "SYSTEM"},
+    {LY_SYS, "MIDI", 9, {G_MLEARN, G_MMAP, G_MIDICH, G_CLOCK, G_MSTART, G_MPROG, G_MCLK, G_SYNC, G_MIDIMON}, "SYSTEM"},
 };
 /* what K1..K4 turn: the first four rows (the preset lists and SAVE have their own) */
 static uint32_t vknob(const view_t *v, uint32_t i) { return v->lay == LY_PRESET || v->lay == LY_SAVE || i >= v->n ? I_NONE : v->it[i]; }
@@ -117,7 +117,7 @@ static struct {                                 /* the user slots' settings past
     uint8_t magic, sum;
     int8_t p[NUSER][NP_MAX - NP_STORE];
 } uext;
-typedef char ids_fit[G_MIDIRT < I_NONE ? 1 : -1];
+typedef char ids_fit[G_CLEAR < I_NONE ? 1 : -1];
 typedef char np_fits[NP <= I_L1RATE && NP <= NP_MAX ? 1 : -1];   /* (the patch's ids under the others') */
 #define CC_MAGIC 0x44u                          /* (0x43: before 0.9.55, the ids past the patch 4 lower) */
 #define WK_AT 0xC00u                            /* (the 2nd sector, after the slots' rest: the sound being made, AUTOSAVE) */
@@ -1666,14 +1666,39 @@ static uint8_t sb_hold, sb_used, sb_was, sb_prev = 0xFF;   /* (sb_prev: the step
 static void sb_prev_set(uint32_t n) { if (sb_prev != 0xFFu) ev_push(EV_OFF, sb_prev, 0); sb_prev = (uint8_t)n; if (n != 0xFFu) ev_push(EV_ON, n, 100); }
 static void edit_item(uint32_t id, int32_t d);
 static int sb_view(void) { return page == PG_FILT && vidx() == V_SEQ && !win && !ask_on && !C3_ON && !sq_rec; }
+static uint8_t clr_arm;
+static uint32_t clr_ms;
+static void pat_clear(uint32_t what)            /* (1.2.13b) 1 the bass pattern shown, 2 the drums', 3 both: steps, locks, automation */
+{
+    uint32_t s, t;
+    if (what & 1u) {
+        uint32_t kk = perf.cur % SQ_NPAT;
+        for (s = 0; s < SQ_MAX; s++) *sq_fp(kk, s) = 0;
+        pl_drop(PL_BASS | kk, -1, -1, -1); pl_drop(PL_AUTO | kk, -1, -1, -1);
+        sq_edited(); sqx_touch();
+    }
+    if (what & 2u) {
+        dkpat_t *q = dk_pp();
+        for (s = 0; s < DK_MAX; s++) { q->on[s] = 0; q->acc[s] = 0; for (t = 0; t < NDK; t++) q->pc[t][s] = 0; }
+        pl_drop(dk.cur % DK_NPAT, -1, -1, -1);
+        dk_psel = 0; dk_edited(); dk_touch();
+    }
+    toast(what == 3u ? "BASS + DRUMS CLEARED" : "PATTERN CLEARED");
+    g_force = 1;
+}
+static void clr_step(void)                      /* the CLEAR row: the first turn asks, the second (within 3 s) does it */
+{
+    if (!clr_arm || fm1_ms - clr_ms > 3000u) { clr_arm = 1; clr_ms = fm1_ms; g_force = 1; toast(vidx() == V_DRUM ? "CLEAR THE DRUMS? TURN AGAIN" : vidx() == V_SEQ ? "CLEAR THE BASS? TURN AGAIN" : "CLEAR BASS + DRUMS? TURN AGAIN"); return; }
+    clr_arm = 0;
+    pat_clear(vidx() == V_DRUM ? 2u : vidx() == V_SEQ ? 1u : 3u);
+}
 static void sb_key(uint32_t k, int down)
 {
     uint32_t i, s, kk = perf.cur % SQ_NPAT;
     uint8_t *f;
     if (down && k == PK_BLACK[9] && (fm1_in.buttons >> BTN_OCT_DOWN & 1u)) {   /* (1.2.11b) OCT- held + black 10: the whole pattern cleared */
         if (hb.b == BTN_OCT_DOWN) hb.used = 1;
-        for (s = 0; s < SQ_MAX; s++) *sq_fp(kk, s) = 0;
-        sq_edited(); sqx_touch(); toast("PATTERN CLEARED"); g_force = 1;
+        pat_clear(1u);
         return;
     }
     for (i = 0; i < 16u && PK_WHITE[i] != k; i++) {}
@@ -1751,7 +1776,7 @@ static void item_range(uint32_t id, int32_t *lo, int32_t *hi)
         return;
     }
     *lo = 0;
-    *hi = id == G_MIDICH ? 16 : id == G_BPM ? 2400 : id == G_CLOCK || id == G_QLFO || id == G_ASAVE || id == G_LANG || id == G_NORM || id == G_RS_GO || id == G_GRID || id == G_C3COL || id == G_UI || id == G_ASK || id == G_ZOOM || id == G_MLEARN || id == G_MSTART || id == G_MPROG || id == G_SYNC || id == G_NEWSONG || id == G_L3_SYNC ? 1 : id == G_MMAP ? 16 : id == I_ABMIX ? 127 : id == G_BRI ? 3 : id == G_DEEP ? 4 : id == G_SQ_ON ? 2 : id == G_MCLK ? 3 : id == G_CLICK ? 2 : id == G_ACCEL || id == G_CON || id == G_RS_LEN ? 2 : id == G_THEME ? 7 : id == G_FONT ? (int32_t)NFONT - 1 : id == G_PAL ? (int32_t)(2u * NPAL_BASE - 1u) : id == G_OCT ? 6 : 0;
+    *hi = id == G_MIDICH ? 16 : id == G_BPM ? 2400 : id == G_CLOCK || id == G_QLFO || id == G_ASAVE || id == G_LANG || id == G_NORM || id == G_RS_GO || id == G_GRID || id == G_C3COL || id == G_UI || id == G_ASK || id == G_ZOOM || id == G_MLEARN || id == G_MSTART || id == G_MPROG || id == G_SYNC || id == G_NEWSONG || id == G_CLEAR || id == G_L3_SYNC ? 1 : id == G_MMAP ? 16 : id == I_ABMIX ? 127 : id == G_BRI ? 3 : id == G_DEEP ? 4 : id == G_SQ_ON ? 2 : id == G_MCLK ? 3 : id == G_CLICK ? 2 : id == G_ACCEL || id == G_CON || id == G_RS_LEN ? 2 : id == G_THEME ? 7 : id == G_FONT ? (int32_t)NFONT - 1 : id == G_PAL ? (int32_t)(2u * NPAL_BASE - 1u) : id == G_OCT ? 6 : 0;
     if (id >= G_GR_STYLE && id <= G_GR_LEN) {     /* GROOVE */
         static const uint8_t GL[11] = {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, GH[11] = {(uint8_t)NDKP, 10, 99, 3, 7, 11, 10, 10, 10, 2, 2};
         *lo = GL[id - G_GR_STYLE]; *hi = GH[id - G_GR_STYLE];
@@ -1880,6 +1905,7 @@ static int32_t item_get(uint32_t id)
     case G_DK_MODE: return dk.mode & 3u;
     case G_SQ_ON: return dk.mode & 4u ? 0 : dk.mode & 8u ? 2 : 1;   /* (1.0.51: 1 ON, the keys play over it; 2 ON, the keys transpose it) */
     case G_NEWSONG: return 0;
+    case G_CLEAR: return 0;
     case G_DK_SWING: return dk_pp()->swing;
     case G_SQ_PAT: return perf.cur;
     case G_SQ_LEN: return sq_pat()->len;
@@ -1949,6 +1975,7 @@ static void item_set(uint32_t id, int32_t v)
 {
     int32_t lo, hi;
     if (id == G_NEWSONG) { new_step(2u); return; }   /* (a button: turn it twice) */
+    if (id == G_CLEAR) { clr_step(); return; }      /* (the same: turned twice, the pattern of the view erased) */
     if (id == I_L1RATE || id == I_L2RATE) id = rate_id(id);
     item_range(id, &lo, &hi);
     v = clampi(v, lo, hi);
@@ -2231,8 +2258,8 @@ static const char *item_name(uint32_t id)
     case G_MPROG: return "PROGRAM CHANGE";
     case G_MCLK: return "MIDI OUT";
     case I_ABMIX: return "A / B MIX";
-    case G_MIDIMON: return "LAST NOTE / CC";
-    case G_MIDIRT: return "LAST START / STOP";
+    case G_MIDIMON: return "MIDI IN";
+    case G_CLEAR: return "CLEAR PATTERN";
     case G_SQ_STEP: return "STEP";
     case G_SQ_NOTE: return "NOTE";
     case G_SQ_TYPE: return "STEP TYPE";
@@ -2475,15 +2502,15 @@ static void item_text(uint32_t id, char *b)
             if (dual_on) { b = str_cat(b, " C1 "); b = fmt_u(b, ks_load[1], 0); b = str_cat(b, "%"); }
             if (ks_shed) { b = str_cat(b, " \xB7 -"); fmt_u(b, ks_shed, 0); }
             break;
-        case G_MIDIMON: case G_MIDIRT: {        /* the last channel message in (status, data 1, data 2, in hex), and the last system one (FA start, FB continue, FC stop...): what a sequencer sends when it stops */
+        case G_MIDIMON: {                       /* the last channel message in (status, data 1, data 2, in hex), then the last system one (FA start, FB continue, FC stop...): what a sequencer sends when it stops */
             static const char HX[] = "0123456789ABCDEF";
-            uint8_t s0 = id == G_MIDIMON ? mm_st : mm_rt;
-            if (!(id == G_MIDIMON ? mm_n : mm_rn)) { str_cat(b, "NONE YET"); break; }
-            *b++ = HX[s0 >> 4]; *b++ = HX[s0 & 15u];
-            if (id == G_MIDIMON) { *b++ = ' '; *b++ = HX[mm_d1 >> 4]; *b++ = HX[mm_d1 & 15u]; *b++ = ' '; *b++ = HX[mm_d2 >> 4]; *b++ = HX[mm_d2 & 15u]; }
+            if (!mm_n && !mm_rn) { str_cat(b, "NONE YET"); break; }
+            if (mm_n) { *b++ = HX[mm_st >> 4]; *b++ = HX[mm_st & 15u]; *b++ = ' '; *b++ = HX[mm_d1 >> 4]; *b++ = HX[mm_d1 & 15u]; *b++ = ' '; *b++ = HX[mm_d2 >> 4]; *b++ = HX[mm_d2 & 15u]; }
+            if (mm_rn) { if (mm_n) { *b++ = ' '; *b++ = '\xB7'; *b++ = ' '; } *b++ = HX[mm_rt >> 4]; *b++ = HX[mm_rt & 15u]; }
             *b = 0;
             break;
         }
+        case G_CLEAR: str_cat(b, clr_arm && fm1_ms - clr_ms <= 3000u ? "AGAIN: CLEARS" : "TURN TWICE"); break;
         case G_SQ_STEP: b = fmt_u(b, (uint32_t)v + 1u, 2); b = str_cat(b, "/"); fmt_u(b, sq_pat()->len, 2); break;
         case G_SQ_NOTE:
             if (!(*sq_fp(perf.cur, sq_cur_step) & SF_ON)) { str_cat(b, "REST"); break; }
@@ -2782,7 +2809,8 @@ static void edit_item(uint32_t id, int32_t d)
 {
     int32_t lo, hi, v = item_get(id), step = 1;
     uint32_t k;
-    if (id == I_NONE || id == G_CPU || id == G_MIDIMON || id == G_MIDIRT || id == G_RST) return;
+    if (id == I_NONE || id == G_CPU || id == G_MIDIMON || id == G_RST) return;
+    if (id == G_CLEAR && ml_state == 1u) return;   /* (a button that erases: never learnt) */
     if (ml_state == 1u && id != G_MLEARN && id != G_MMAP) { ml_id = (uint8_t)id; ml_state = 2; toast("LEARN: SEND A CC"); }
     if (id == G_SQ_NOTE && set.scale && d) {   /* (a scale: the note goes from one of its notes to the next) */
         int32_t n = v, st = d > 0 ? 1 : -1, c = d > 0 ? d : -d;

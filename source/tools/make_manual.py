@@ -155,7 +155,7 @@ def build(L):
                         'SEQ opens SEQ BASS, then (press again) its PIANO ROLL, DRUMS and GROOVE.</p>''<p><b>GROOVE</b> (the last view of SEQ): a beat and a bassline in a few turns. K1 <b>DRUM STYLE</b> (the 18 rhythms), K2 <b>DENSITY</b> (fewer or more hats and percussion), K3 <b>VARIATION</b> (a new take of the drums and the bass), K4 <b>FILL</b>; then the drum <b>KIT</b> (808, 909, DUB TECHNO, ACOUSTIC), <b>SCALE</b> (OFF, MINOR, MAJOR, DORIAN, PHRYGIAN, MIN PENTA, HARM MINOR, BLUES) and <b>ROOT</b>, the bass\'s <b>DENSITY</b>, <b>OCTAVES</b>, <b>SLIDES</b>, <b>KICK</b> (free, on the kicks, between the kicks), <b>STEPS</b> (16 / 32 / 64), SWING, BPM. Each turn writes the patterns again, at once, playing or not; edit them after on SEQ BASS and DRUMS. With a SCALE set, the keys and the SEQ BASS notes stay in it. The SEQ BASS presets are still there.</p>'
                         '<table><tr><td>Black keys 1–8</td><td>choose the instrument and play it (REC + PLAY: record it now)</td></tr>'
                         '<tr><td>Black key 9 · 10</td><td>mute the instrument · clear its track</td></tr>'
-                        '<tr><td>OCT− held + black 10</td><td><b>clear the whole pattern</b> (every track; on SEQ BASS: every step)</td></tr>'
+                        '<tr><td>OCT− held + black 10 · or CLEAR PATTERN</td><td><b>clear the whole pattern</b> (every track; on SEQ BASS: every step). CLEAR PATTERN is the last row of SEQ BASS, DRUMS and GROOVE (there: both); turn it twice</td></tr>'
                         '<tr><td>OCT− held + black 1–8</td><td>mute that instrument, or bring it back, without choosing it</td></tr>'
                         '<tr><td>White keys 1–16</td><td>its steps on the page shown (on / off)</td></tr>'
                         '<tr><td>OCT− · OCT+</td><td>previous · next page of 16 steps (32 and 64-step patterns)</td></tr>'
@@ -176,7 +176,7 @@ def build(L):
                         'SEQ ouvre SEQ BASS, puis (rappuyer) son PIANO ROLL, DRUMS et GROOVE.</p>''<p><b>GROOVE</b> (la dernière vue de SEQ) : un rythme et une ligne de basse en quelques crans. K1 <b>DRUM STYLE</b> (les 18 rythmes), K2 <b>DENSITY</b> (moins ou plus de charleston et de percussions), K3 <b>VARIATION</b> (une nouvelle version de la batterie et de la basse), K4 <b>FILL</b> ; puis le <b>KIT</b> de batterie (808, 909, DUB TECHNO, ACOUSTIC), <b>SCALE</b> (OFF, MINOR, MAJOR, DORIAN, PHRYGIAN, MIN PENTA, HARM MINOR, BLUES) et <b>ROOT</b>, la <b>DENSITY</b> de la basse, ses <b>OCTAVES</b>, ses <b>SLIDES</b>, <b>KICK</b> (libre, sur les kicks, entre les kicks), <b>STEPS</b> (16 / 32 / 64), SWING, BPM. Chaque cran réécrit les patterns tout de suite, en lecture ou non ; on les retouche ensuite dans SEQ BASS et DRUMS. Avec une SCALE, les touches et les notes de SEQ BASS y restent. Les presets de SEQ BASS sont toujours là.</p>'
                         '<table><tr><td>Noires 1–8</td><td>choisir l’instrument et le jouer (REC + PLAY : l’enregistrer à l’instant)</td></tr>'
                         '<tr><td>Noire 9 · 10</td><td>couper l’instrument · effacer sa piste</td></tr>'
-                        '<tr><td>OCT− maintenu + noire 10</td><td><b>effacer tout le pattern</b> (toutes les pistes ; sur SEQ BASS : tous les pas)</td></tr>'
+                        '<tr><td>OCT− maintenu + noire 10 · ou CLEAR PATTERN</td><td><b>effacer tout le pattern</b> (toutes les pistes ; sur SEQ BASS : tous les pas). CLEAR PATTERN est la dernière ligne de SEQ BASS, DRUMS et GROOVE (là : les deux) ; à tourner deux fois</td></tr>'
                         '<tr><td>OCT− maintenu + noire 1–8</td><td>couper cet instrument, ou le remettre, sans le choisir</td></tr>'
                         '<tr><td>Blanches 1–16</td><td>ses pas sur la page affichée (on / off)</td></tr>'
                         '<tr><td>OCT− · OCT+</td><td>page de 16 pas précédente · suivante (patterns de 32 et 64 pas)</td></tr>'
@@ -291,7 +291,7 @@ def build(L):
     o.append(dbar)
     spec = "CAHIER-DES-CHARGES.md" if fr else "docs/SPECIFICATIONS.md"
     o.append(f'<footer>{t(T("K-WASUB is free software (GPL-3.0), born from", "K-WASUB est un logiciel libre (GPL-3.0), né de"))} <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments). '
-             f'{t(T("BETA version 1.2.12b, tested on the FM-1 hardware. Tell me what you see on yours (GitHub, Issues).", "Version BÊTA 1.2.12b, testée sur le FM-1. Dis-moi ce que tu vois sur le tien (GitHub, Issues)."))} <a href="index.html">← {t(T("Home", "Accueil"))}</a> · <a href="{spec}">{t(T("Specifications", "Cahier des charges"))}</a></footer>')
+             f'{t(T("BETA version 1.2.13b, tested on the FM-1 hardware. Tell me what you see on yours (GitHub, Issues).", "Version BÊTA 1.2.13b, testée sur le FM-1. Dis-moi ce que tu vois sur le tien (GitHub, Issues)."))} <a href="index.html">← {t(T("Home", "Accueil"))}</a> · <a href="{spec}">{t(T("Specifications", "Cahier des charges"))}</a></footer>')
     o.append('</main></div>')
     o.append(f'<a class="fab" href="{KOFI}" target="_blank" rel="noopener">☕ {t(T("Support K-WASUB", "Soutenir K-WASUB"))}</a>')
     o.append('''<script>
