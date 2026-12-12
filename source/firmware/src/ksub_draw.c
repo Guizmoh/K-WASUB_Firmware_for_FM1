@@ -773,6 +773,7 @@ static void draw_visual(uint32_t kind, int32_t x, int32_t y, int32_t w, int32_t 
 }
 
 /* ---------------------------------------------------------------- the titles */
+static void help_tag(int32_t xr, int32_t y) { g_text_r(T_XS, xr, y, "GLO ?", K_WARM); }   /* (1.2.15b) where the HELP is: GLO held */
 static const char *view_title(uint32_t vi, char *t, char *sub)   /* (t: 48 bytes, sub: 96; 1.2.3b: 32 and 64 were overrun by DRUMS, kit + instrument + page + the hint) */
 {
     const view_t *v = &VIEWS[vi];
@@ -1208,7 +1209,7 @@ static void th_glow(const view_t *v, uint32_t vi)
         g_hgrad(6, 220, 228, 1, K_BG, g_mix(K_BG, K_LIME, 160));
         if (ff) str_cat(fb, ff); else foot_text(v, fb, 180);
         g_text(g_hint(fb, 180), 8, 226, fb, K_FOOT);
-        g_text_r(T_XS, 232, 226, v->tag, K_LIME);
+        help_tag(232, 226);
     }
 }
 
@@ -1253,6 +1254,11 @@ static void th_tech(const view_t *v, uint32_t vi)
         draw_visual(vz, 5, 38, 230, ph - 21, 0);
     } else if (vz) {
         draw_visual(vz, 5, 19, 230, ph - 2, 0);
+        {                                       /* (1.2.15b: a dark band under the title: readable over the picture) */
+            int32_t tw = g_text_w(T_S, ti) + (g_text_w(T_S, ti) + g_text_w(T_XS, sub) < 214 ? g_text_w(T_XS, sub) + 8 : 0) + 10, x, y;
+            if (tw > 228) tw = 228;
+            for (y = 20; y < 36; y++) if (g_vis(y, 1)) for (x = 6; x < 6 + tw; x++) g_pxa(x, y, K_BG, 190);
+        }
         g_text(T_S, 10, 22, ti, K_WHITE);
         if (g_text_w(T_S, ti) + g_text_w(T_XS, sub) < 214) g_text(T_XS, 18 + g_text_w(T_S, ti), 25, sub, K_GREY);
     } else {                                    /* no picture: the title, and the row chosen, big */
@@ -1304,7 +1310,7 @@ foot:
     if (g_vis(224, 14)) {
         if (ff) str_cat(fb, ff); else str_cat(fb, v->n > 4u ? "SELECT: ROW \xB7 ALGO: VALUE" : "K1-K4: THE FOUR");
         g_text(T_XS, 6, 227, fb, K_FOOT);
-        g_text_r(T_XS, 234, 227, v->tag, K_LIME);
+        help_tag(234, 227);
     }
 }
 
@@ -1370,7 +1376,7 @@ static void th_studio(const view_t *v, uint32_t vi)
     if (g_vis(222, 12)) {
         if (ff) str_cat(fb, ff); else foot_text(v, fb, 200);
         g_text(g_hint(fb, 200), 5, 226, fb, K_FOOT);
-        g_text_r(T_XS, 235, 226, v->tag, K_CYAN);
+        help_tag(235, 226);
     }
 }
 
@@ -1396,7 +1402,7 @@ static void th_pure(const view_t *v, uint32_t vi)
         if (v->lay == LY_PRESET) presets_g(vi - PAGE_V0[PG_PRE], 6, 52, 228, 28, 32, 5, T_S);
         else if (v->lay == LY_SAVE) save_g(8, 70, 228, 22);
         else rows_g(v, 6, 52, 226, 24, 29, 6, T_S);
-        if (g_vis(222, 12)) { char fb[64]; const char *ff = foot_fixed(vi); if (ff) str_cat(fb, ff); else foot_text(v, fb, 220); g_text(g_hint(fb, 224), 8, 228, fb, K_FOOT); }
+        if (g_vis(222, 12)) { char fb[64]; const char *ff = foot_fixed(vi); if (ff) str_cat(fb, ff); else foot_text(v, fb, 192); g_text(g_hint(fb, 196), 8, 228, fb, K_FOOT); help_tag(234, 228); }
         return;
     }
     if (g_vis(20, 28)) {                        /* the title between chevrons */
@@ -1435,6 +1441,7 @@ static void th_pure(const view_t *v, uint32_t vi)
             str_cat(p, tg ? tg : "\xB7 NONE ON THIS ROW");
         }
         g_text(T_XS, 10, 220, s, K_GREY);
+        help_tag(230, 220);
     }
 }
 
@@ -1634,7 +1641,7 @@ static uint32_t hint_vi = 0xFFFFu, hint_ms;
 static void hint_overlay(const view_t *v, uint32_t vi)   /* (the themes with no footer) what the knobs do, then the buttons: see-through, at the bottom */
 {
     const char *ff = foot_fixed(vi), *l2 = v->lay == LY_PRESET ? "SAVE: NEXT LIST \xB7 SAVE HELD: FAVORITE" :
-                     v->lay == LY_SAVE ? "SAVE HELD: WRITE \xB7 SEL: LOAD \xB7 SAVE: SOUNDS" : vi == V_SEQ || vi == V_DRUM ? "OCT- HELD + BLACK 10: CLEAR THE PATTERN" : "SELECT: ROW \xB7 ALGO: VALUE \xB7 SAVE: SAVE";   /* (1.2.12b: SEQ BASS, DRUMS: how to clear) */
+                     v->lay == LY_SAVE ? "SAVE HELD: WRITE \xB7 SEL: LOAD \xB7 SAVE: SOUNDS" : vi == V_SEQ || vi == V_DRUM ? "OCT- HELD + BLACK 10: CLEAR \xB7 GLO HELD: HELP" : "SELECT: ROW \xB7 ALGO: VALUE \xB7 GLO HELD: HELP";   /* (1.2.12b: SEQ BASS, DRUMS: how to clear) */
     char fb[64];
     int32_t y, x;
     if (vi != hint_vi) { hint_vi = vi; hint_ms = fm1_ms; }
@@ -1679,7 +1686,8 @@ static void th_ribbon(const view_t *v, uint32_t vi, int classic)
     rb_frame(wx, wy, ww, wh, 8, g_mix(K_LINE, K_WARM, 170), g_mix(K_PANEL, K_WARM, 30), K_PANEL);   /* (1.2.14b: the rim a warmer tint) */
     rb_rrect(wx + 1, wy + 1, ww - 2, 26, 7, g_mix(K_PANEL, K_LIME, 90), K_PANEL);   /* its head: the title, what it is */
     g_clip(wx + 2, wy + 1, wx + ww - 2, wy + 27);
-    g_text(g_fit(T_M, ti, ww - 16), wx + 8, wy + 4, ti, K_WHITE);
+    g_text(g_fit(T_M, ti, ww - 46), wx + 8, wy + 4, ti, K_WHITE);
+    help_tag(wx + ww - 7, wy + 5);              /* (1.2.15b: where the HELP is, in the window's head) */
     g_text(g_hint(sub, ww - 16) == T_XS ? g_fit(T_XS, sub, ww - 16) : g_hint(sub, ww - 16), wx + 8, wy + 17, sub, K_LIME);
     g_clip(wx + 2 > 0 ? wx + 2 : 0, cy0, wx + ww - 2 < 240 ? wx + ww - 2 : 240, cy1);
     if (stack) {                                /* RIBBON: the tall page, scrolled to the row chosen */
@@ -1762,8 +1770,10 @@ static void th_rack(const view_t *v, uint32_t vi)
     } else
         rows_g(v, 35, 51, 197, 24, 26, 6, T_M);
     if (g_vis(222, 12)) {
-        if (ff) str_cat(fb, ff); else foot_text(v, fb, 190);
-        g_text(g_hint(fb, 190), 37, 228, fb, K_FOOT);
+        if (ff) str_cat(fb, ff); else foot_text(v, fb, 166);
+        g_text(g_hint(fb, 166), 37, 228, fb, K_FOOT);
+        g_clip(0, 0, 240, 240);
+        help_tag(235, 228);
     }
 }
 
@@ -2023,8 +2033,8 @@ static void draw_pads(void)
     uint32_t k, j, cur_rate = 99, cur_dep = 99, cur_shp = 99;
     int32_t bd = 99, i;
     if (g_vis(0, 40)) {
-        g_text(T_XS, 6, 3, "FX PADS", K_LIME);
-        g_text_r(T_XS, 234, 3, "FX OR A PAGE BUTTON: BACK", K_GREY);
+        g_text(T_XS, 6, 3, pad_latch ? "FX PADS \xB7 LATCH" : "FX PADS", pad_latch ? K_WARM : K_LIME);
+        g_text_r(T_XS, 234, 3, "OCT+: LATCH \xB7 FX: BACK", K_GREY);
         char t[64], b[16], *p;
         g_text(T_B, 6, 13, "KEYS = EFFECTS", K_WHITE);
         p = str_cat(t, "Q ");                   /* the quantize (ALGO): the keys wait for it */
@@ -2595,6 +2605,61 @@ static void draw_save_kbd(void)
         g_text_c(T_XS, bx + 5, ky + 6, t, on ? K_INK : K_LIME);
     }
 }
+/* ---- VISUAL (1.2.15b): HOME's third screen: an abstract shape the sound bends. Three rings drawn from the output: the
+ * outer one follows the wave, the middle one the same a beat later, the inner one turns the other way; the whole swells
+ * with the level and breathes on the beat. Worked out once a frame (the first band), drawn in every band. */
+#define VS_N 48
+static int16_t vs_x[3][VS_N + 1], vs_y[3][VS_N + 1];
+static int32_t vs_lvl, vs_r[VS_N];
+static void vis_frame(void)
+{
+    int32_t pk = 0, i, j, s0 = 0, beat;
+    uint32_t sw = scope_w - 256u, rot = fm1_ms * 120000u;
+    int64_t ss = 0;
+    for (i = 0; i < 256; i++) { int32_t v = scope[(sw + (uint32_t)i) & 511u]; ss += (int64_t)v * v; if (v > pk) pk = v; if (-v > pk) pk = -v; }
+    s0 = (int32_t)isqrt32((uint32_t)(ss / 256));
+    vs_lvl += (s0 - vs_lvl) / 3;
+    beat = sq_play ? (int32_t)(32767u - ((ks_beats & 0xFFFFFFu) >> 9)) : 0;   /* (1 at each beat, falling) */
+    for (i = 0; i < VS_N; i++) {                /* each point: the wave there, smoothed in time */
+        int32_t v = scope[(sw + (uint32_t)(i * 5)) & 511u] + scope[(sw + (uint32_t)(i * 5 + 2)) & 511u];
+        vs_r[i] += (v / 2 - vs_r[i]) / 2;
+    }
+    for (j = 0; j < 3; j++) {
+        int32_t base = (j == 0 ? 58 : j == 1 ? 40 : 24) + (vs_lvl >> (j == 2 ? 10 : 9)) + (beat >> (12 + j));
+        uint32_t ph = j == 2 ? (uint32_t)(-(int32_t)rot) * 2u : rot + (uint32_t)j * 0x2AAAAAAAu;
+        for (i = 0; i <= VS_N; i++) {
+            int32_t k = i % VS_N, d = vs_r[(k + j * 7) % VS_N] >> (j == 0 ? 8 : 9), r = base + d;
+            uint32_t a = ph + (uint32_t)k * (0xFFFFFFFFu / VS_N);
+            if (r < 4) r = 4;
+            vs_x[j][i] = (int16_t)(120 + ((r * sin32(a + 0x40000000u)) >> 15));
+            vs_y[j][i] = (int16_t)(122 + ((r * sin32(a)) >> 15));
+        }
+    }
+}
+static void draw_visual_scr(void)
+{
+    static const uint16_t *const RC[3] = {&kc[KC_LIME], &kc[KC_ORANGE], &kc[KC_CYAN]};
+    int32_t i, j, r;
+    if (g_y0 == 0) vis_frame();
+    for (r = 104; r > 0; r -= 26)               /* faint circles behind */
+        for (i = 0; i < 64; i++) { uint32_t a = (uint32_t)i * (0xFFFFFFFFu / 64u); g_pxa(120 + ((r * sin32(a + 0x40000000u)) >> 15), 122 + ((r * sin32(a)) >> 15), K_LINE, 180); }
+    for (r = 0; r < 18; r++) {                  /* a glow in the middle, as loud as the sound */
+        int32_t rr = 6 + (vs_lvl >> 10), y;
+        for (y = -rr; y <= rr; y++) if (g_vis(122 + y, 1)) for (i = -rr; i <= rr; i++) if (i * i + y * y <= rr * rr) g_pxa(120 + i, 122 + y, g_mix(K_WARM, 0xFFFFu, 60), (uint32_t)(140 - (i * i + y * y) * 140 / (rr * rr + 1)));
+        break;
+    }
+    for (i = 0; i < VS_N; i += 2) g_line(vs_x[2][i], vs_y[2][i], vs_x[0][i], vs_y[0][i], g_mix(K_BG, K_WARM, 70));   /* (spokes: inner to outer) */
+    for (j = 2; j >= 0; j--) {
+        uint16_t c = j == 1 ? K_WARM : *RC[j];
+        for (i = 0; i < VS_N; i++) {
+            g_line(vs_x[j][i], vs_y[j][i], vs_x[j][i + 1], vs_y[j][i + 1], c);
+            g_line(vs_x[j][i] + 1, vs_y[j][i], vs_x[j][i + 1] + 1, vs_y[j][i + 1], c);
+            g_line(vs_x[j][i], vs_y[j][i] + 1, vs_x[j][i + 1], vs_y[j][i + 1] + 1, g_mix(K_BG, c, 150));
+        }
+    }
+    if (g_vis(0, 14)) { text_in(T_XS, 6, 3, 160, pname, K_WHITE); g_text_r(T_XS, 234, 3, "VISUAL", g_mix(K_GREY, K_WARM, 140)); }
+    if (g_vis(226, 14)) text_c_in(g_hint("K1-K4 AS ON HOME \xB7 HOME: BACK", 228), 120, 228, 228, "K1-K4 AS ON HOME \xB7 HOME: BACK", K_FOOT);
+}
 static void draw_all(void)
 {
     const view_t *v = view();
@@ -2624,6 +2689,7 @@ static void draw_all(void)
     if (ask_on && !splash_until) { draw_ask(); return; }   /* (the picture first) */
     if (win == 3u) draw_eq();
     else if (win == 8u || win == 9u) draw_roll();
+    else if (win == 10u) draw_visual_scr();
     else if (win) draw_win();
     else if (C3_ON) draw_c3();
     else

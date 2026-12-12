@@ -14,7 +14,7 @@
 enum { PG_PLAY, PG_BASS, PG_ENV, PG_FILT, PG_LFO, PG_FX, PG_PRE, PG_SYS, NPAGE };
 static const uint8_t PAGE_BTN[NPAGE] = {BTN_HOME, BTN_EDIT, BTN_ENV, BTN_SEQ, BTN_LFO, BTN_FX, BTN_ARP, BTN_GLO};
 enum { LY_PLAY, LY_LIST, LY_BOX, LY_STEP, LY_LFO, LY_PRESET, LY_SAVE, LY_SYS, LY_EQ };
-enum { I_L1RATE = 140, I_L2RATE, I_ABMIX, G_MIDICH, G_BPM, G_CLOCK, G_OCT, G_MUTATE, G_CPU, G_MU_LOCK, G_THEME, G_PAL, G_FONT, G_GRID, G_CLICK, G_ACCEL, G_C3COL, G_UI, G_ASK, G_ZOOM, G_MLEARN, G_MMAP, G_MSTART, G_MPROG, G_MCLK,
+enum { I_L1RATE = 140, I_L2RATE, I_ABMIX, G_MIDICH, G_BPM, G_CLOCK, G_OCT, G_MUTATE, G_CPU, G_MU_LOCK, G_THEME, G_PAL, G_FONT, G_GRID, G_CLICK, G_ACCEL, G_GR_PRE, G_UI, G_ASK, G_ZOOM, G_MLEARN, G_MMAP, G_MSTART, G_MPROG, G_MCLK,
        G_SQ_STEP, G_SQ_NOTE, G_SQ_TYPE, G_SQ_PAT, G_SQ_LEN, G_SQ_RATE, G_SQ_SWING,   /* SEQ BASS */
        G_AR_ON, G_AR_MODE, G_AR_RATE, G_AR_OCT, G_AR_GATE,                          /* ARP */
        G_LV_FLT, G_LV_PUMP, G_LV_STUT, G_LV_TAPE, G_LV_PRATE, G_LV_FRES,             /* SEL: FX LIVE */
@@ -62,7 +62,7 @@ static const view_t VIEWS[] = {               /* (1.2.0b: fewer pages, the main 
                                G_SQ_COPY, G_SQ_LKP, G_SQ_LKV, G_SQ_CHAIN, G_SQ_CHPOS, G_SQ_CHPAT, G_CLEAR}, "SEQ"},   /* (PRESET and LENGTH first; 1.2.11b: the everyday rows, then COPY, the locks and the CHAIN at the bottom) */
     {LY_LIST, "DRUMS", 21, {G_DK_LVL, G_DK_TUNE, G_DK_DEC, G_DK_TONE, G_DK_PAT, G_DK_PRE, G_DK_KIT, G_DK_LEN, G_DK_TRK, G_DK_STEP, G_DK_HIT, G_DK_PROB, G_DK_COND,
                             G_DK_VOL, G_DK_KSAT, G_DK_SNAP, G_DK_ECHO, G_DK_MODE, G_DK_SWING, G_CLICK, G_CLEAR}, "SEQ"},   /* (black keys: the track, white: its steps, OCT: the page; K1-K4 the sound, then the pattern) */
-    {LY_LIST, "GROOVE", 15, {G_GR_STYLE, G_GR_DENS, G_GR_VAR, G_GR_FILL, G_DK_KIT, G_GR_SCALE, G_GR_ROOT, G_GR_BDENS, G_GR_BOCT, G_GR_BSLIDE, G_GR_KICK,
+    {LY_LIST, "GROOVE", 16, {G_GR_PRE, G_GR_STYLE, G_GR_DENS, G_GR_VAR, G_GR_FILL, G_DK_KIT, G_GR_SCALE, G_GR_ROOT, G_GR_BDENS, G_GR_BOCT, G_GR_BSLIDE, G_GR_KICK,
                              G_GR_LEN, G_SQ_SWING, G_BPM, G_CLEAR}, "SEQ"},   /* (1.2.0b; 1.2.1b: SEQ's last view, the drum KIT in it too) */
     {LY_LFO, "LFO 1 \xB7 WOBBLE", 10, {I_L1RATE, L1_DEP, L1_SHP, L1_DST, G_GRID, G_WOB_RCP, L1_SYNC, L1_TRIG, L1_PH, L1_SMO}, "LFO"},
     {LY_LFO, "LFO 2 \xB7 MOTION", 9, {I_L2RATE, L2_DEP, L2_SHP, L2_DST, G_GRID, L2_SYNC, L2_TRIG, L2_PH, L2_SMO}, "LFO"},
@@ -79,8 +79,8 @@ static const view_t VIEWS[] = {               /* (1.2.0b: fewer pages, the main 
     {LY_PRESET, "PRESET BANK B", 0, {0}, "PRESET"},
     {LY_SAVE, "SAVE PATCH", 0, {0}, "PRESET"},
     {LY_LIST, "ARPEGGIATOR", 5, {G_AR_ON, G_AR_MODE, G_AR_RATE, G_AR_OCT, G_AR_GATE}, "ARP"},
-    {LY_SYS, "GLOBAL SETUP", 19, {G_BPM, V_MODE, V_GLIDE, G_DEEP, G_GRID, G_THEME, G_PAL, G_FONT, G_UI, G_ZOOM, G_BRI, G_QLFO, G_ASAVE, G_LANG, G_NORM, V_BEND, V_VEL,
-                                  G_CLICK, G_C3COL}, "SYSTEM"},   /* (1.2.0b: the display's rows here too) */
+    {LY_SYS, "GLOBAL SETUP", 18, {G_BPM, V_MODE, V_GLIDE, G_DEEP, G_GRID, G_THEME, G_PAL, G_FONT, G_UI, G_ZOOM, G_BRI, G_QLFO, G_ASAVE, G_LANG, G_NORM, V_BEND, V_VEL,
+                                  G_CLICK}, "SYSTEM"},   /* (1.2.0b: the display's rows here too) */
     {LY_SYS, "ADVANCED", 6, {G_CPU, G_RST, G_ACCEL, G_ASK, G_CON, G_NEWSONG}, "SYSTEM"},
     {LY_SYS, "MIDI", 9, {G_MLEARN, G_MMAP, G_MIDICH, G_CLOCK, G_MSTART, G_MPROG, G_MCLK, G_SYNC, G_MIDIMON}, "SYSTEM"},
 };
@@ -819,6 +819,42 @@ static uint32_t gr_rnd(void) { gr_seed ^= gr_seed << 13; gr_seed ^= gr_seed >> 1
 static int gr_chance(uint32_t pct) { return (gr_rnd() >> 8) % 100u < pct; }
 static int in_scale(int32_t n) { return (SCALE_MASK[set.scale % 8u] >> (uint32_t)((n - (int32_t)set.root + 120) % 12)) & 1; }
 static int32_t scale_snap(int32_t n) { int32_t i; for (i = 0; i < 12 && !in_scale(n - i); i++) {} return n - (i < 12 ? i : 0); }
+static void gr_bass(void);
+static void gr_drums(void);
+static void gr_quantize(void);
+static void load_preset(uint32_t bank, uint32_t k);
+/* GROOVE PRESETS (1.2.15b): a whole start in one turn: the drums' style and kit, the bass line's shape, the scale, the
+ * tempo and a sound that suits it */
+typedef struct { const char *name, *style, *sound; uint8_t dens, var, fill, kit, scale, root, bdens, boct, bslide, kick; uint16_t bpm10; } grp_t;
+static const grp_t GRP[] = {
+    {"DNB ROLLER", "DNB", "ROLLING REESE", 6, 3, 1, 1, 1, 9, 7, 4, 3, 2, 1740},
+    {"NEURO", "DNB", "NEURO STAB", 7, 8, 2, 1, 4, 5, 6, 5, 2, 2, 1740},
+    {"JUNGLE", "JUNGLE", "AMEN SUB", 7, 6, 2, 0, 1, 2, 4, 3, 2, 0, 1700},
+    {"DUBSTEP HALF", "DUBSTEP", "WOBBLE 01", 5, 1, 1, 0, 4, 4, 4, 3, 5, 1, 1400},
+    {"TRAP 808", "TRAP", "TRAP 808", 5, 2, 1, 0, 6, 1, 3, 2, 8, 1, 1400},
+    {"DUB TECHNO", "DUB TECHNO", "DUB STAB", 5, 2, 0, 2, 1, 2, 3, 2, 1, 2, 1200},
+    {"DUB SKANK", "DUB", "DUB SKANK", 4, 1, 0, 2, 1, 7, 6, 3, 1, 1, 1300},
+    {"TECHNO DRIVE", "TECHNO", "TECHNO ROLLER", 6, 4, 1, 1, 4, 9, 7, 2, 1, 2, 1300},
+    {"HOUSE PLUCK", "HOUSE", "PLUCK HOUSE", 6, 2, 1, 1, 1, 5, 6, 3, 2, 2, 1240},
+    {"UK GARAGE", "UK GARAGE", "REESE CLASSIC", 6, 5, 1, 1, 1, 7, 5, 4, 4, 0, 1340},
+    {"MINIMAL", "MINIMAL", "MINIMAL CLICK", 4, 3, 0, 1, 1, 9, 4, 2, 1, 2, 1250},
+    {"ELECTRO ACID", "ELECTRO", "ACID SQUELCH", 6, 3, 1, 0, 3, 4, 6, 3, 3, 0, 1260},
+};
+#define NGRP (sizeof GRP / sizeof GRP[0])
+static uint8_t grp_cur;
+static void grp_apply(uint32_t v)
+{
+    const grp_t *g = &GRP[(v - 1u) % NGRP];
+    uint32_t k;
+    for (k = 0; k < NDKP && !str_eq(DKP[k].name, g->style); k++) {}
+    gr[0] = (uint8_t)(k < NDKP ? k + 1u : 1u); gr[1] = g->dens; gr[2] = g->var; gr[3] = g->fill;
+    gr[4] = g->bdens; gr[5] = g->boct; gr[6] = g->bslide; gr[7] = g->kick;
+    dk.kit = g->kit; set.scale = g->scale; set.root = g->root; set.bpm10 = g->bpm10; ks_bpm10 = g->bpm10; set_dirty = 1; set_ms = fm1_ms;
+    gr_drums(); gr_bass(); gr_quantize();
+    for (k = 0; k < NFACTORY && !str_eq(FACTORY[k].name, g->sound); k++) {}
+    if (k < NFACTORY) load_preset(0, k);
+    toast(g->name);
+}
 static void gr_drums(void)                     /* the style's rhythm, thinned or filled by DENSITY, varied by VARIATION, a FILL at the end */
 {
     dkpat_t *q = &dk.pat[dk.cur % DK_NPAT];
@@ -1046,7 +1082,7 @@ static uint32_t help_lines(const char **l)      /* the lines for where we are; r
 {
     uint32_t n = 0, vi = vidx();
 #define HL(x) l[n++] = (x)
-    if (win == 6u) { HL("FX PADS"); HL("WHITE 1-8: WOBBLE SPEED"); HL("WHITE 9-16: WOBBLE DEPTH, SHAPE"); HL("BLACK: EFFECTS WHILE HELD"); HL("REVERSE, STUTTER, DIVE, TAPE, DJ..."); HL("K1 CUTOFF \xB7 K2 RESO \xB7 K3 TYPE"); HL("ALGO: QUANTIZE \xB7 FX AGAIN: BACK"); return n; }
+    if (win == 6u) { HL("FX PADS"); HL("WHITE 1-8: WOBBLE SPEED"); HL("WHITE 9-16: WOBBLE DEPTH, SHAPE"); HL("BLACK: EFFECTS WHILE HELD (OR LATCHED)"); HL("REVERSE, STUTTER, DIVE, TAPE, DJ..."); HL("K1 CUTOFF \xB7 K2 RESO \xB7 K3 TYPE"); HL("ALGO: QUANTIZE \xB7 OCT+: LATCH"); HL("FX HELD AGAIN: BACK"); return n; }
     switch (page) {
     case 0: HL("HOME"); HL("K1 CUTOFF \xB7 K2 WOBBLE \xB7 K3-K4 MACROS"); HL("SELECT: NEXT VIEW (LIVE MIX)"); HL("ALGO: KIND OF SOUND (SUB, REESE...)"); HL("PRESETS: NEXT SOUND"); HL("HOME HELD: THE BASS VIEW"); HL("FX HELD: THE KEYS PLAY EFFECTS"); HL("PLAY HELD: NOTES STAY ON (HOLD)"); break;
     case PG_BASS: HL("EDIT \xB7 THE SOUND"); HL("EDIT AGAIN: BASS, OSC A, B, SUB, C"); HL("SELECT: ROW \xB7 ALGO: ITS VALUE"); HL("K1-K4: THE FIRST FOUR ROWS"); HL("MUTATE (BASS): A NEW SOUND NEARBY"); HL("  BACK TO 0: THE SOUND AS IT WAS"); HL("EDIT HELD: A RANDOM SOUND"); break;
@@ -1496,6 +1532,7 @@ static void pad_apply(void)
         else if (!on && was) { for (j = 0; j < 3u; j++) patch[F[k][j]] = pad_sv[k][j]; pad_ov &= (uint16_t)~(1u << k); }
     }
 }
+static uint8_t pad_latch;                       /* (1.2.15b) LATCH: a black pad stays on when let go, off at its next press */
 static void pad_key(uint32_t k, int down)
 {
     uint32_t i;
@@ -1503,7 +1540,8 @@ static void pad_key(uint32_t k, int down)
     for (i = 0; i < NPB; i++)
         if (PK_BLACK[i] == k) {
             if (down && i == PB_FRZ && !patch[DL_ON]) toast("FREEZE: TURN THE DELAY ON");
-            if (down) pad_mask |= (uint16_t)(1u << i); else pad_mask &= (uint16_t)~(1u << i);
+            if (pad_latch) { if (!down) return; pad_mask ^= (uint16_t)(1u << i); }   /* (LATCH: a press toggles it) */
+            else if (down) pad_mask |= (uint16_t)(1u << i); else pad_mask &= (uint16_t)~(1u << i);
             pad_apply();
             return;
         }
@@ -1843,7 +1881,7 @@ static void item_range(uint32_t id, int32_t *lo, int32_t *hi)
         return;
     }
     *lo = 0;
-    *hi = id == G_MIDICH ? 16 : id == G_BPM ? 2400 : id == G_CLOCK || id == G_QLFO || id == G_ASAVE || id == G_LANG || id == G_NORM || id == G_RS_GO || id == G_GRID || id == G_C3COL || id == G_UI || id == G_ASK || id == G_ZOOM || id == G_MLEARN || id == G_MSTART || id == G_MPROG || id == G_SYNC || id == G_NEWSONG || id == G_CLEAR || id == G_L3_SYNC ? 1 : id == G_MMAP ? 16 : id == I_ABMIX ? 127 : id == G_BRI ? 3 : id == G_DEEP ? 4 : id == G_SQ_ON ? 2 : id == G_MCLK ? 3 : id == G_CLICK ? 2 : id == G_ACCEL || id == G_CON || id == G_RS_LEN ? 2 : id == G_THEME ? 7 : id == G_FONT ? (int32_t)NFONT - 1 : id == G_PAL ? (int32_t)(2u * NPAL_BASE - 1u) : id == G_OCT ? 6 : 0;
+    *hi = id == G_MIDICH ? 16 : id == G_BPM ? 2400 : id == G_CLOCK || id == G_QLFO || id == G_ASAVE || id == G_LANG || id == G_NORM || id == G_RS_GO || id == G_GRID || id == G_UI || id == G_ASK || id == G_ZOOM || id == G_MLEARN || id == G_MSTART || id == G_MPROG || id == G_SYNC || id == G_NEWSONG || id == G_CLEAR || id == G_L3_SYNC ? 1 : id == G_MMAP ? 16 : id == I_ABMIX ? 127 : id == G_BRI ? 3 : id == G_DEEP ? 4 : id == G_SQ_ON ? 2 : id == G_MCLK ? 3 : id == G_CLICK ? 2 : id == G_GR_PRE ? (int32_t)NGRP : id == G_UI ? 2 : id == G_ACCEL || id == G_CON || id == G_RS_LEN ? 2 : id == G_THEME ? 7 : id == G_FONT ? (int32_t)NFONT - 1 : id == G_PAL ? (int32_t)(2u * NPAL_BASE - 1u) : id == G_OCT ? 6 : 0;
     if (id >= G_GR_STYLE && id <= G_GR_LEN) {     /* GROOVE */
         static const uint8_t GL[11] = {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, GH[11] = {(uint8_t)NDKP, 10, 99, 3, 7, 11, 10, 10, 10, 2, 2};
         *lo = GL[id - G_GR_STYLE]; *hi = GH[id - G_GR_STYLE];
@@ -1916,8 +1954,8 @@ static int32_t item_get(uint32_t id)
     case G_GRID: return set.grid;
     case G_CLICK: return set.click;
     case G_ACCEL: return set.accel;
-    case G_C3COL: return set.c3col;
-    case G_UI: return set.ui;
+    case G_GR_PRE: return grp_cur;
+    case G_UI: return set.ui ? (set.c3col ? 2 : 1) : 0;   /* (1.2.15b: SHIFT's colours here too, the row freed for GROOVE PRESET) */
     case G_ASK: return set.ask;
     case G_ZOOM: return set.zoom;
     case G_CON: return set.contrast;
@@ -2229,8 +2267,8 @@ static void item_set(uint32_t id, int32_t v)
     case G_GRID: set.grid = (uint8_t)v; ks_straight = set.grid; break;
     case G_CLICK: set.click = (uint8_t)v; break;
     case G_ACCEL: set.accel = (uint8_t)v; break;
-    case G_C3COL: set.c3col = (uint8_t)v; break;
-    case G_UI: set.ui = (uint8_t)v; c3_show[page] = (uint8_t)v; vcur[page] = 0; break;
+    case G_GR_PRE: grp_cur = (uint8_t)v; if (v) grp_apply((uint32_t)v); g_force = 1; return;
+    case G_UI: set.ui = (uint8_t)(v != 0); set.c3col = (uint8_t)(v == 2); c3_show[page] = set.ui; vcur[page] = 0; break;
     case G_ASK: set.ask = (uint8_t)v; break;
     case G_ZOOM: set.zoom = (uint8_t)v; font_set(set.font, set.zoom); g_force = 1; break;
     case G_NORM: set.norm = (uint8_t)v; ks_norm = (uint8_t)v; break;
@@ -2302,7 +2340,7 @@ static const char *item_name(uint32_t id)
     case G_GRID: return "LFO GRID";
     case G_CLICK: return "METRONOME";
     case G_ACCEL: return "KNOB ACCEL";
-    case G_C3COL: return "SHIFT COLOURS";
+    case G_GR_PRE: return "GROOVE PRESET";
     case G_UI: return "UI MODE";
     case G_ASK: return "ASK AT START";
     case G_ZOOM: return "LOUPE";
@@ -2421,7 +2459,7 @@ static const char *item_sname(uint32_t id)
     if (id == G_MUTATE) return "MUTATE";
     if (id == G_MU_LOCK) return "LOCK";
     if (id == G_WOB_RCP) return "RECIPE";
-    return id == G_MIDICH ? "MIDI" : id == G_BPM ? "BPM" : id == G_CLOCK ? "CLOCK" : id == G_OCT ? "OCT" : id == G_THEME ? "THEME" : id == G_PAL ? "PALETTE" : id == G_FONT ? "FONT" : id == G_GRID ? "GRID" : id == G_CLICK ? "CLICK" : id == G_ACCEL ? "ACCEL" : id == G_C3COL ? "COLOURS" : id == G_UI ? "UI" : id == G_ASK ? "ASK" : id == G_ZOOM ? "LOUPE" : id == G_CON ? "CONTRAST" : id == G_NORM ? "LEVEL" : id == G_BRI ? "BRIGHT" : id == G_QLFO ? "QLFO" : id == G_ASAVE ? "AUTOSAVE" : id == G_LANG ? "LANGUAGE" : id == G_RS_GO ? "BOUNCE" : id == G_RS_LEN ? "LENGTH" : id == G_DEEP ? "DEEP" : id == G_MLEARN ? "LEARN" : id == G_MMAP ? "CC MAP" : id == I_ABMIX ? "A/B" : id == G_SQ_TYPE ? "TYPE" : id == G_SQ_PROB ? "PROB" : id == G_SQ_COND ? "COND" : id == G_SQ_PAT ? "PAT" : id == G_SQ_LEN || id == G_DK_LEN ? "STEPS" : id == G_SQ_GATE ? "NOTE LEN" : id == G_DK_LVL ? "LVL" : id == G_DK_DEC ? "DEC" : id == G_DK_TRK ? "INSTR" : id == G_DK_PROB ? "PROB" : id == G_DK_COND ? "COND" : id == G_DK_PAT ? "PAT" : id == G_DK_VOL ? "VOL" : id == G_AR_OCT ? "OCT" : item_name(id);
+    return id == G_MIDICH ? "MIDI" : id == G_BPM ? "BPM" : id == G_CLOCK ? "CLOCK" : id == G_OCT ? "OCT" : id == G_THEME ? "THEME" : id == G_PAL ? "PALETTE" : id == G_FONT ? "FONT" : id == G_GRID ? "GRID" : id == G_CLICK ? "CLICK" : id == G_ACCEL ? "ACCEL" : id == G_GR_PRE ? "PRESET" : id == G_UI ? "UI" : id == G_ASK ? "ASK" : id == G_ZOOM ? "LOUPE" : id == G_CON ? "CONTRAST" : id == G_NORM ? "LEVEL" : id == G_BRI ? "BRIGHT" : id == G_QLFO ? "QLFO" : id == G_ASAVE ? "AUTOSAVE" : id == G_LANG ? "LANGUAGE" : id == G_RS_GO ? "BOUNCE" : id == G_RS_LEN ? "LENGTH" : id == G_DEEP ? "DEEP" : id == G_MLEARN ? "LEARN" : id == G_MMAP ? "CC MAP" : id == I_ABMIX ? "A/B" : id == G_SQ_TYPE ? "TYPE" : id == G_SQ_PROB ? "PROB" : id == G_SQ_COND ? "COND" : id == G_SQ_PAT ? "PAT" : id == G_SQ_LEN || id == G_DK_LEN ? "STEPS" : id == G_SQ_GATE ? "NOTE LEN" : id == G_DK_LVL ? "LVL" : id == G_DK_DEC ? "DEC" : id == G_DK_TRK ? "INSTR" : id == G_DK_PROB ? "PROB" : id == G_DK_COND ? "COND" : id == G_DK_PAT ? "PAT" : id == G_DK_VOL ? "VOL" : id == G_AR_OCT ? "OCT" : item_name(id);
 }
 static uint32_t ilog2q8(uint32_t x)             /* log2(x) in Q8, x >= 1 */
 {
@@ -2541,8 +2579,8 @@ static void item_text(uint32_t id, char *b)
         case G_GRID: str_cat(b, v ? "STRAIGHT" : "ALL (T, D)"); break;
         case G_CLICK: str_cat(b, v == 2 ? "WHILE PLAYING" : v ? "WHILE RECORDING" : "OFF"); break;   /* (1.2.11b: the id was PRESETS ALL / FAVORITES, kept on K2 in the lists) */
         case G_ACCEL: str_cat(b, v == 3 ? "ULTRA" : v == 2 ? "FAST" : v ? "ON" : "OFF"); break;
-        case G_C3COL: str_cat(b, v ? "GREEN YEL ORANGE" : "THEME"); break;
-        case G_UI: str_cat(b, v ? "SHIFT (3 COLUMNS)" : "CLASSIC"); break;
+        case G_GR_PRE: str_cat(b, v ? GRP[(uint32_t)(v - 1) % NGRP].name : "- (TURN)"); break;
+        case G_UI: str_cat(b, v == 2 ? "SHIFT \xB7 G Y O COLOURS" : v ? "SHIFT (3 COLUMNS)" : "CLASSIC"); break;
         case G_ASK: str_cat(b, v ? "YES" : "NO"); break;
         case G_ZOOM: str_cat(b, v ? "ON (BIG TYPE)" : "OFF"); break;
         case G_RS_GO: {
@@ -3119,6 +3157,7 @@ static void on_button(uint32_t b)
         if (PAGE_BTN[i] == b) {
             if (win && win != 3u) { win = 0; vpop_ms = 0; page = (uint8_t)i; first_view(i); if (i == PG_PRE) vcur[i] = ARP_VIEW; name_trim(); return; }   /* (a window open: back to that page) */
             if (page == i && i == PG_PRE) vcur[i] = ARP_VIEW;   /* (ARP: the ARPEGGIATOR only; the sounds are on SAVE, 1.0.60) */
+            else if (page == i && i == 0u && !set.ui && vcur[0] + 1u >= (uint32_t)(PAGE_V0[1] - PAGE_V0[0])) { win = 10; g_force = 1; }   /* (1.2.15b: HOME after LIVE MIX: the VISUAL) */
             else if (page == i && !(i == PG_FILT && filt_zone())) view_next();
             else if (i == PG_FILT) { page = (uint8_t)i; first_view(i); }
             else { page = (uint8_t)i; first_view(i); if (i == PG_PRE) vcur[i] = ARP_VIEW; }   /* (another page: always its first view; the ARP button's: the ARPEGGIATOR, then PRESETS A, B; 1.0.45) */
@@ -3193,6 +3232,11 @@ static void on_button(uint32_t b)
             toast(t);
             break;
         }
+        if (b == BTN_OCT_UP && win == 6u) {          /* (1.2.15b) FX PADS: OCT+ the LATCH (off: every pad let go) */
+            pad_latch = (uint8_t)!pad_latch;
+            if (!pad_latch) { pad_mask = 0; pad_apply(); }
+            toast(pad_latch ? "PADS LATCH ON: A PRESS TOGGLES" : "PADS LATCH OFF"); g_force = 1; break;
+        }
         item_set(G_OCT, OCT + 3 + (b == BTN_OCT_UP ? 1 : -1));
         {
             char t[12], *p = str_cat(t, "OCTAVE ");
@@ -3242,6 +3286,10 @@ static void on_enc(uint32_t e, int32_t d)
         if (e == ENC_SELECT) { eq_cur = (uint8_t)clampi(eq_cur + d, 0, 3); g_force = 1; }
         else if (e == ENC_ALGORITHM) edit_item(G_EQ_F, d);
         else if (e >= ENC_KNOB1 && e <= ENC_KNOB4) edit_item(EK[e - ENC_KNOB1], d);
+        return;
+    }
+    if (win == 10u && e != ENC_PRESETS) {       /* (1.2.15b) VISUAL: K1-K4 as on HOME */
+        if (e >= ENC_KNOB1 && e <= ENC_KNOB4) edit_item(VIEWS[0].it[e - ENC_KNOB1], d);
         return;
     }
     if (win && e != ENC_PRESETS) {              /* the SEL windows: K1..K4 their four, SELECT a row, ALGO its value */
@@ -3737,7 +3785,7 @@ static void ui_input(void)
             continue;
         }
         if (win == 6u || (win == 7u && (fm1_in.buttons >> BTN_OCT_UP & 1u))) {   /* FX PADS (PERFORM: OCT+ held): a key is a pad */
-            if (hb.b == BTN_OCT_UP) hb.used = 1;
+            if (win == 7u && hb.b == BTN_OCT_UP) hb.used = 1;   /* (PERFORM: OCT+ held is the pads; in FX PADS, OCT+ is the LATCH: 1.2.15b) */
             if ((ne & m) || ((now & m) && !(prev_keys & m))) { if (win == 6u) pad_quant(k, 1); else pad_key(k, 1); }
             else if (!(now & m) && (prev_keys & m)) { if (win == 6u) pad_quant(k, 0); else pad_key(k, 0); if (phys[key_note[k]]) key_up(key_note[k]); }   /* (1.2.10b: a note held before the pads: let go) */
             continue;
@@ -4067,6 +4115,7 @@ static void app_step(void)
 {
     ui_input();
     ks_click = (uint8_t)(set.click == 2u || (set.click == 1u && sq_rec));   /* (1.2.11b: the METRONOME) */
+    if (win == 10u) g_force = 1;                /* (1.2.15b: the VISUAL moves every frame) */
     if (eq_dirty) eq_update();
     else {                                      /* an LFO on the EQ: the coefficients again (every 2 ms), and once more when it stops */
         static uint8_t eq_moved;
