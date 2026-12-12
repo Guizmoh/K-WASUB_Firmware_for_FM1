@@ -137,6 +137,7 @@ static void theme_set(uint32_t t, uint32_t pal)
 #define K_WAVE kc[KC_WAVE]
 #define K_INK kc[KC_INK]
 #define K_MOD kc[KC_MOD]
+#define K_WARM g_mix(kc[KC_LIME], 0xFEA7u, 110)   /* (1.2.14b) the accent pulled towards yellow: the windows' rims, the pop-ups */
 
 /* the fonts: three families (1.2.0b: SANS DejaVu Sans Bold, OUTFIT, TEKTUR; the six others went, 60 KB of flash for the
  * code), five sizes; OUTFIT and TEKTUR in the three small sizes, the big titles in SANS */

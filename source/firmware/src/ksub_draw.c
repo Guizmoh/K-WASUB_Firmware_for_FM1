@@ -906,6 +906,31 @@ static const char *view_title(uint32_t vi, char *t, char *sub)   /* (t: 48 bytes
 /* ---------------------------------------------------------------- rows, cells, boxes */
 static void draw_row(int32_t y, const char *lab, const char *val, int sel, uint16_t valc);
 static void rb_frame(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t edge, uint16_t c0, uint16_t c1);
+static const ks_font_t *cut_fit(const ks_font_t *f, char *b, int32_t w)   /* (1.2.14b) the size that fits w, else the smallest, cut with a dot: nothing past its box */
+{
+    uint32_t n = str_len(b);
+    f = g_fit(f, b, w);
+    while (n > 2u && g_text_w(f, b) > w) { b[--n] = 0; b[n - 1u] = '.'; }
+    return f;
+}
+static void text_in(const ks_font_t *f, int32_t x, int32_t y, int32_t w, const char *s, uint16_t c)   /* (1.2.14b) a text kept inside w */
+{
+    char t[40];
+    uint32_t i;
+    for (i = 0; i < 39u && s[i]; i++) t[i] = s[i];
+    t[i] = 0;
+    f = cut_fit(f, t, w);
+    g_text(f, x, y, t, c);
+}
+static void text_c_in(const ks_font_t *f, int32_t cx, int32_t y, int32_t w, const char *s, uint16_t c)   /* (1.2.14b) centred, kept inside w */
+{
+    char t[40];
+    uint32_t i;
+    for (i = 0; i < 39u && s[i]; i++) t[i] = s[i];
+    t[i] = 0;
+    f = cut_fit(f, t, w);
+    g_text_c(f, cx, y, t, c);
+}
 static void row_g(int32_t x, int32_t y, int32_t w, int32_t h, const char *lab, const char *val, int sel, uint16_t valc, const ks_font_t *f)
 {
     int32_t ty, room;
@@ -920,8 +945,17 @@ static void row_g(int32_t x, int32_t y, int32_t w, int32_t h, const char *lab, c
     fv = g_fit(f, val, room);
     if (g_text_w(fv, val) > room) { fl = fv = g_fit(f, lab, w / 2); fv = g_fit(fv, val, w - 24 - g_text_w(fl, lab)); }
     ty = y + (h - fl->h) / 2 + 1;
-    g_text(fl, x + 8, ty, lab, K_WHITE);
-    g_text_r(fv, x + w - 8, y + (h - fv->h) / 2 + 1, val, sel ? K_LIME : valc);
+    {                                           /* (1.2.14b: even the smallest too long: the label cut to half, the value to what is left) */
+        char lb[40], vb[40];
+        uint32_t i;
+        for (i = 0; i < 39u && lab[i]; i++) lb[i] = lab[i];
+        lb[i] = 0;
+        for (i = 0; i < 39u && val[i]; i++) vb[i] = val[i];
+        vb[i] = 0;
+        if (g_text_w(fl, lb) + g_text_w(fv, vb) > w - 24) { fl = cut_fit(fl, lb, (w - 24) / 2); fv = cut_fit(fv, vb, w - 24 - g_text_w(fl, lb)); }
+        g_text(fl, x + 8, ty, lb, K_WHITE);
+        g_text_r(fv, x + w - 8, y + (h - fv->h) / 2 + 1, vb, sel ? K_LIME : valc);
+    }
 }
 static void draw_row(int32_t y, const char *lab, const char *val, int sel, uint16_t valc) { row_g(6, y, 228, 24, lab, val, sel, valc, T_S); }
 static void rows_g(const view_t *v, int32_t x, int32_t y0, int32_t w, int32_t h, int32_t step, uint32_t vis, const ks_font_t *f)
@@ -951,9 +985,9 @@ static void draw_vbox(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t id, i
     item_text(id, b);
     g_box(x, y, w, h, sel ? K_LIMED : K_PANEL, sel ? K_LIME : K_LINE);
     if (theme == TH_GLOW || theme == TH_CLASSIC || (g_rad && !g_rflat)) g_vgrad(x + 1, y + 1, w - 2, h - 2, g_mix(K_PANEL, K_LIME, sel ? 100 : 36), g_rad ? g_rcell : K_BG);   /* (GLOW, RAD: lit from the top) */
-    g_text(T_XS, x + 7, y + 6, lab ? lab : item_name(id), sel ? K_LIME : K_GREY);
-    if (h >= 50) g_text(g_fit(T_B, b, w - 14), x + 7, y + 18, b, sel ? K_LIME : K_WHITE);
-    else g_text(g_fit(T_M, b, w - 14), x + 7, y + 17, b, sel ? K_LIME : K_WHITE);
+    text_in(T_XS, x + 7, y + 6, w - 12, lab ? lab : item_name(id), sel ? K_LIME : K_GREY);   /* (1.2.14b: kept in its box) */
+    if (h >= 50) text_in(T_B, x + 7, y + 18, w - 14, b, sel ? K_LIME : K_WHITE);
+    else text_in(T_M, x + 7, y + 17, w - 14, b, sel ? K_LIME : K_WHITE);
     g_vbar(x + 7, y + h - 10, w - 14, 5, item_frac(id), sel ? K_LIME : K_CYAN);
 }
 static void draw_cell(const view_t *v, int32_t x, int32_t y, int32_t w, int32_t h, uint32_t id, int sel)   /* STUDIO */
@@ -975,8 +1009,8 @@ static void draw_cell(const view_t *v, int32_t x, int32_t y, int32_t w, int32_t 
         g_box(x + w - tw - 3, y + 3, tw, 10, K_MOD, K_MOD);
         g_text(T_XS, x + w - tw, y + 4, tag, K_INK);
     }
-    if (h < 50) g_text(g_fit(T_XS, item_sname(id), w - (k >= 0 ? 30 : 8)), x + (k >= 0 ? 26 : 5), y + 4, item_sname(id), K_GREY);   /* (the short cell: name, value, bar in 44 px) */
-    else g_text(T_XS, x + 5, y + 16, item_sname(id), K_GREY);
+    if (h < 50) text_in(T_XS, x + (k >= 0 ? 26 : 5), y + 4, w - (k >= 0 ? 30 : 8), item_sname(id), K_GREY);   /* (the short cell: name, value, bar in 44 px) */
+    else text_in(T_XS, x + 5, y + 16, w - 10, item_sname(id), K_GREY);   /* (1.2.14b: CHAIN PLACE, CLEAR PATTERN... kept in) */
     {                                           /* (too long even small: cut, with a dot) */
         const ks_font_t *f = g_fit(T_M, b, w - 9);
         uint32_t n = str_len(b);
@@ -1143,7 +1177,7 @@ static void th_glow(const view_t *v, uint32_t vi)
         g_hgrad(6, 20, 228, 2, K_LIME, K_BG);
     }
     g_text(T_L, 8, 25, ti, K_WHITE);
-    g_text(g_hint(sub, 224), 8, 49, sub, v->lay == LY_LIST && page == PG_FX ? K_ORANGE : K_GREY);
+    text_in(g_hint(sub, 224), 8, 49, 224, sub, v->lay == LY_LIST && page == PG_FX ? K_ORANGE : K_GREY);
     if (v->lay == LY_PLAY) {
         p = t;
         if (hold) p = str_cat(p, "HOLD \xB7 ");
@@ -1224,7 +1258,7 @@ static void th_tech(const view_t *v, uint32_t vi)
     } else {                                    /* no picture: the title, and the row chosen, big */
         uint32_t id = v->n ? v->it[c] : I_NONE;
         g_text(T_L, 10, 24, ti, K_WHITE);
-        g_text(g_hint(sub, 222), 10, 50, sub, K_GREY);
+        text_in(g_hint(sub, 222), 10, 50, 222, sub, K_GREY);
         if (id != I_NONE) {
             item_text(id, b);
             g_text(T_XS, 10, 76, item_name(id), K_LIME);
@@ -1303,7 +1337,7 @@ static void th_studio(const view_t *v, uint32_t vi)
         g_text(T_XS, 5, 31, cat_tr(v->cat), K_LIME);
         view_dots(235, 32);
         g_text(T_B, 5, 41, ti, K_WHITE);
-        g_text(g_hint(sub, 230), 5, 59, sub, K_MOD);
+        text_in(g_hint(sub, 230), 5, 59, 230, sub, K_MOD);
     }
     if (v->lay == LY_PLAY) {                    /* scope, then the four macros as long bars in the knobs' colours */
         draw_visual(VZ_SCOPE, 3, 70, 234, 44, 1);
@@ -1358,7 +1392,7 @@ static void th_pure(const view_t *v, uint32_t vi)
     }
     if (v->lay == LY_PRESET || v->lay == LY_SAVE || v->lay == LY_SYS || !vz) {   /* lists: rows under the title */
         g_text(T_B, 8, 22, ti, K_WHITE);
-        g_text(g_hint(sub, 224), 8, 40, sub, K_GREY);
+        text_in(g_hint(sub, 224), 8, 40, 224, sub, K_GREY);
         if (v->lay == LY_PRESET) presets_g(vi - PAGE_V0[PG_PRE], 6, 52, 228, 28, 32, 5, T_S);
         else if (v->lay == LY_SAVE) save_g(8, 70, 228, 22);
         else rows_g(v, 6, 52, 226, 24, 29, 6, T_S);
@@ -1369,7 +1403,7 @@ static void th_pure(const view_t *v, uint32_t vi)
         g_text(T_M, 6, 23, "<", K_GREY);
         g_text_r(T_M, 234, 23, ">", K_GREY);
         g_text_c(T_B, 120, 21, ti, K_WHITE);
-        g_text_c(g_hint(sub, 228), 120, 39, sub, K_GREY);
+        text_c_in(g_hint(sub, 228), 120, 39, 228, sub, K_GREY);
     }
     draw_visual(vz, 6, 49, 228, 76, 1);
     for (i = 0; i < 4u; i++) {                  /* the four knobs as rings */
@@ -1379,8 +1413,8 @@ static void th_pure(const view_t *v, uint32_t vi)
         if (id == I_NONE || !g_vis(128, 76)) continue;
         item_text(id, b);
         g_ring(cx, 148, 17, item_frac(id), (v->lay == LY_PLAY ? i == c : v->it[c] == id) ? K_LIME : K_WAVE);
-        g_text_c(T_XS, cx, 170, id == I_L1RATE || id == I_L2RATE ? "RATE" : item_sname(id), K_GREY);
-        g_text_c(g_text_w(T_S, b) > 54 ? T_XS : T_S, cx, 180, b, K_WHITE);
+        text_c_in(T_XS, cx, 170, 54, id == I_L1RATE || id == I_L2RATE ? "RATE" : item_sname(id), K_GREY);
+        text_c_in(T_S, cx, 180, 54, b, K_WHITE);   /* (1.2.14b: MY PATTERN no longer runs into the next knob) */
     }
     if (g_vis(196, 44)) {                       /* the row being edited (SELECT, ALGO), then what moves the page */
         uint32_t id = v->it[c];
@@ -1499,10 +1533,10 @@ static int32_t rb_content(const view_t *v, uint32_t vi, int32_t x, int32_t y0, i
                 int32_t ox0 = g_cx0, ox1 = g_cx1, l = cx - w / 8 + 1, r = cx + w / 8 - 1;
                 if (l > g_cx0) g_cx0 = l;
                 if (r < g_cx1) g_cx1 = r;
-                g_text_c(g_fit(T_XS, b, w / 4 - 2), cx, cy + 26, b, K_WHITE);
+                text_c_in(T_XS, cx, cy + 26, w / 4 - 2, b, K_WHITE);
                 g_cx0 = ox0; g_cx1 = ox1;
             }
-            g_text_c(g_fit(T_XS, item_sname(id), w / 4 - 2), cx, cy + 16, item_sname(id), sel ? *RC[i] : K_GREY);
+            text_c_in(T_XS, cx, cy + 16, w / 4 - 2, item_sname(id), sel ? *RC[i] : K_GREY);
             if (sel) g_rect(cx - 8, cy + 36, 17, 2, *RC[i]);
         }
         y += 60;
@@ -1542,7 +1576,7 @@ static int32_t rb_content(const view_t *v, uint32_t vi, int32_t x, int32_t y0, i
                 for (k = 0; k < m; k++) {
                     int on = cur == lo + k, px = x + 8 + k * (pw + 6);
                     rb_frame(px, y + 11, pw, 17, 8, on ? K_LIME : c == i ? K_GREY : K_LINE, on ? K_LIME : g_mix(K_BG, K_PANEL, 90), on ? K_LIME : g_mix(K_BG, K_PANEL, 90));
-                    g_text_c(g_fit(T_XS, PD[id].list[lo + k], pw - 4), px + pw / 2, y + 15, PD[id].list[lo + k], on ? K_INK : K_GREY);
+                    text_c_in(T_XS, px + pw / 2, y + 15, pw - 4, PD[id].list[lo + k], on ? K_INK : K_GREY);
                 }
             }
             y += 34; i++;
@@ -1588,7 +1622,7 @@ static int32_t rb_content(const view_t *v, uint32_t vi, int32_t x, int32_t y0, i
                     item_text(v->it[i + k], b);
                     rb_frame(bx, y + 11, bw, 30, 5, sel ? K_LIME : K_LINE, g_mix(K_BG, K_PANEL, 110), g_mix(K_BG, K_PANEL, 70));
                     g_text_c(g_fit(T_S, b, bw - 4), bx + bw / 2, y + 15, b, sel ? K_LIME : K_WHITE);
-                    g_text_c(g_fit(T_XS, item_sname(v->it[i + k]), bw - 4), bx + bw / 2, y + 29, item_sname(v->it[i + k]), K_GREY);
+                    text_c_in(T_XS, bx + bw / 2, y + 29, bw - 4, item_sname(v->it[i + k]), K_GREY);
                 }
             }
             y += 46; i += g;
@@ -1628,7 +1662,7 @@ static void th_ribbon(const view_t *v, uint32_t vi, int classic)
             if (j < 0 || j >= (int32_t)nv || VIEWS[j].lay == LY_EQ) continue;
             b[0] = 0; rb_name((uint32_t)j, b);
             if (!k) rb_rrect(cx - 24, 3, 48, 13, 6, K_LIME, K_LIME);
-            g_text_c(g_fit(T_XS, b, 46), cx, 5, b, k ? K_GREY : K_INK);
+            text_c_in(T_XS, cx, 5, 46, b, k ? K_GREY : K_INK);
         }
         g_rect(0, 18, 240, 1, K_LINE);
     }
@@ -1642,7 +1676,7 @@ static void th_ribbon(const view_t *v, uint32_t vi, int classic)
     }
     wx += off;
     rb_rrect(wx + 4, wy + 6, ww, wh, 8, g_mix(K_BG, 0x0000u, 140), g_mix(K_BG, 0x0000u, 200));   /* the shadow */
-    rb_frame(wx, wy, ww, wh, 8, g_mix(K_LINE, K_LIME, 120), g_mix(K_PANEL, K_LIME, 26), K_PANEL);
+    rb_frame(wx, wy, ww, wh, 8, g_mix(K_LINE, K_WARM, 170), g_mix(K_PANEL, K_WARM, 30), K_PANEL);   /* (1.2.14b: the rim a warmer tint) */
     rb_rrect(wx + 1, wy + 1, ww - 2, 26, 7, g_mix(K_PANEL, K_LIME, 90), K_PANEL);   /* its head: the title, what it is */
     g_clip(wx + 2, wy + 1, wx + ww - 2, wy + 27);
     g_text(g_fit(T_M, ti, ww - 16), wx + 8, wy + 4, ti, K_WHITE);
@@ -1706,7 +1740,7 @@ static void th_rack(const view_t *v, uint32_t vi)
         g_text(T_S, 37, 4, cat_tr(v->cat), K_LIME);
         view_dots(batt_draw(235, 5, v->lay == LY_SYS) - 6, 6);
         g_text(T_L, 37, 17, ti, K_WHITE);
-        g_text(g_hint(sub, 196), 37, 40, sub, K_GREY);
+        text_in(g_hint(sub, 196), 37, 40, 196, sub, K_GREY);
     }
     if (v->lay == LY_PLAY) {
         uint32_t c = cursor[vi];
@@ -1786,7 +1820,7 @@ static void draw_c3(void)
             } else ti = view_title(PAGE_V0[page], t, sub);
             g_text(T_XS, 6, 3, c->title, c3c(0));
             g_text(T_B, 6, 13, ti, K_WHITE);
-            g_text(g_hint(sub, 228), 6, 33, sub, K_GREY);
+            text_in(g_hint(sub, 228), 6, 33, 228, sub, K_GREY);
             p = str_cat(b, PAGE_SHORT[page]);
             str_cat(p, " \xB7 SEL: MORE");
             g_text_r(T_XS, 234, 3, b, K_GREY);
@@ -1838,7 +1872,7 @@ static void win_head(const char *ti, const char *sub, const char *k)
     g_text(T_XS, 6, 3, k, K_LIME);
     g_text_r(T_XS, 234, 3, win == 7u ? "SEL: MORPH X/Y" : win == 4u ? "SEL: FX LIVE" : win == 1u ? "SEL: MACROS" : win == 2u ? "SEL: MORPH A/B" : "SEL: BACK", K_GREY);
     g_text(T_B, 6, 13, ti, K_WHITE);
-    g_text(g_hint(sub, 228), 6, 31, sub, K_GREY);
+    text_in(g_hint(sub, 228), 6, 31, 228, sub, K_GREY);
 }
 static void win_row(int32_t y, const char *kn, uint32_t id, int sel, int on, int bip)
 {
@@ -2408,7 +2442,7 @@ static void draw_eq(void)
             v = item_get(ID[k]);
             if (k == 3u) {
                 eq_shape(t, x0 + 6, y0 + 22, 44, 30, K_LIME);
-                g_text_c(g_fit(T_XS, L_EQT[t], 50), x0 + 28, y0 + 60, L_EQT[t], K_WHITE);
+                text_c_in(T_XS, x0 + 28, y0 + 60, 50, L_EQT[t], K_WHITE);
             } else {
                 item_text(ID[k], b);
                 if (k == 2u) {                  /* (Q: the width drawn, narrow to wide) */
@@ -2667,7 +2701,7 @@ static void draw_all(void)
                 static const char *const FN[NFONT] = {"SANS  AA 123", "OUTFIT  AA 123", "TEKTUR  AA 123"};
                 int32_t cur = (int32_t)(set.font % NFONT), i, y;
                 uint8_t bold = g_bold;
-                g_box(20, 60, 200, 112, K_PANEL, K_LIME);
+                g_box(20, 60, 200, 112, g_mix(K_PANEL, K_WARM, 22), K_WARM);
                 g_text_c(T_XS, 120, 64, "FONT", K_GREY);
                 for (i = cur - 2, y = 78; i <= cur + 2; i++, y += 18) {
                     if (i < 0 || i >= (int32_t)NFONT) continue;
@@ -2680,9 +2714,9 @@ static void draw_all(void)
             char now[24], t[40];
             str_cat(str_cat(t, vpop_pre), item_name(vpop_id));
             item_text(vpop_id, now);
-            g_box(20, vy, 200, 66, K_PANEL, K_LIME);
-            g_text_c(T_XS, 120, vy + 5, t, K_GREY);
-            g_text_c(g_text_w(T_L, now) > 190 ? T_B : T_L, 120, vy + 20, now, K_WHITE);
+            g_box(20, vy, 200, 66, g_mix(K_PANEL, K_WARM, 34), K_WARM);   /* (1.2.14b: the pop-ups warmer) */
+            text_c_in(T_XS, 120, vy + 5, 192, t, g_mix(K_GREY, K_WARM, 140));
+            g_text_c(g_fit(T_L, now, 190), 120, vy + 20, now, K_WHITE);   /* (1.2.14b: smaller still if need be: nothing past the box) */
             if (!str_eq(now, vpop_before)) { str_cat(str_cat(t, "WAS "), vpop_before); g_text_c(T_XS, 120, vy + 52, t, K_MOD); }
         }
     }
@@ -2692,7 +2726,7 @@ static void draw_all(void)
     }
     if (hb.b != 0xFF && (hb.b > BTN_OCT_UP || hb.next) && !hb.used && !hb.fired && fm1_ms - hb.at > 180u && g_vis(178, 42)) {   /* a button held: what comes */
         uint32_t el = fm1_ms - hb.at, fr = hb.next ? (el >= hb.next ? 256u : el * 256u / hb.next) : 0u;
-        g_box(14, 180, 212, 38, K_PANEL, hb.next ? K_LIME : K_MOD);
+        g_box(14, 180, 212, 38, g_mix(K_PANEL, K_WARM, 22), hb.next ? K_WARM : K_MOD);
         g_text_c(T_XS, 120, 186, hold_label(hb.b), hb.next ? K_WHITE : K_MOD);
         if (hb.next) g_bar(24, 202, 192, 7, fr, K_LIME);
         else g_text_c(T_XS, 120, 202, "WAITING FOR A KNOB...", K_GREY);
@@ -2701,7 +2735,7 @@ static void draw_all(void)
         char u[24], r[24];
         str_cat(fmt_u(str_cat(u, "OCT-  UNDO "), undo_n, 0), "");
         str_cat(fmt_u(str_cat(r, "REDO "), redo_n, 0), "  OCT+");
-        g_box(10, 136, 220, 50, K_PANEL, K_LIME);
+        g_box(10, 136, 220, 50, g_mix(K_PANEL, K_WARM, 22), K_WARM);
         g_text_c(T_XS, 120, 141, "SAVE HELD \xB7 UNDO / REDO", K_LIME);
         g_text(T_S, 18, 156, u, undo_n ? K_WHITE : K_GREY);
         g_text_r(T_S, 222, 156, r, redo_n ? K_WHITE : K_GREY);
@@ -2724,10 +2758,23 @@ static void draw_all(void)
             g_text_r(T_XS, 238, 232, "V" APP_VER, RGB(88, 93, 95));
         }
     }
+    if (help_on && g_vis(4, 234)) {            /* (1.2.14b) the HELP of this page: GLO held */
+        const char *l[16];
+        uint32_t n = help_lines(l), i;
+        int32_t y = 34;
+        g_box(4, 4, 232, 234, g_mix(K_BG, K_WARM, 24), K_WARM);
+        g_rect(5, 5, 230, 22, g_mix(K_PANEL, K_WARM, 80));
+        text_c_in(T_S, 120, 10, 220, l[0], K_WHITE);
+        for (i = 1; i < n && y < 214; i++, y += 15) {
+            int last = i + 2u >= n;                /* (the two lines for everywhere: dimmer) */
+            text_in(g_hint(l[i], 216), 12, y, 216, l[i], last ? K_GREY : K_WHITE);
+        }
+        text_c_in(T_XS, 120, 224, 220, "ANY BUTTON: CLOSE \xB7 GLO HELD: HELP", g_mix(K_GREY, K_WARM, 140));
+    }
     if (toast_ms && g_vis(196, 22)) {
         int32_t tw = g_text_w(T_S, toast_txt) + 24;   /* (a long one: wider, then smaller type) */
         tw = tw < 180 ? 180 : tw > 228 ? 228 : tw;
-        g_box(120 - tw / 2, 196, tw, 22, K_PANEL, K_LIME);
+        g_box(120 - tw / 2, 196, tw, 22, g_mix(K_PANEL, K_WARM, 26), K_WARM);
         g_text_c(g_fit(T_S, toast_txt, tw - 8), 120, 202, toast_txt, K_WHITE);
     }
 }

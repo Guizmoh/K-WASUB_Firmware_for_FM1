@@ -49,7 +49,7 @@ typedef struct {
 #define OSCV(L, X) {LY_LIST, "OSCILLATOR " L, 11, {X##_ENG, X##_P1, X##_P2, X##_P3, X##_P4, X##_LVL, X##_OCT, X##_SEMI, X##_FINE, V_MODE, V_GLIDE}, "EDIT"}   /* (the voice mode and the glide at the bottom: one voice plays both oscillators) */
 #define FXV(...) {LY_LIST, "FX RACK", 4, {__VA_ARGS__}, "FX"}
 static const view_t VIEWS[] = {               /* (1.2.0b: fewer pages, the main settings on each button's first view) */
-    {LY_PLAY, "CURRENT PATCH", 4, {F_CUT, I_L1RATE, L1_DEP, F_RES}, "HOME"},
+    {LY_PLAY, "CURRENT PATCH", 4, {F_CUT, L1_DEP, G_MC1, G_MC2}, "HOME"},   /* (1.2.14b: K3 K4 the sound's two MACROS) */
     {LY_PLAY, "LIVE MIX", 4, {S_LVL, DR_AMT, DL_MIX, MS_VOL}, "HOME"},
     {LY_LIST, "BASS", 16, {A_ENG, B_ENG, I_ABMIX, X_MODE, X_AMT, A_P1, B_P1, A_P4, B_P4, S_LVL, G_MUTATE, G_MU_LOCK, G_RS_GO, A_LVL, B_LVL, X_DRIFT}, "EDIT"},   /* (the two engines and how they meet; HOME held opens it too) */
     OSCV("A", A), OSCV("B", B),
@@ -120,6 +120,9 @@ static struct {                                 /* the user slots' settings past
 typedef char ids_fit[G_CLEAR < I_NONE ? 1 : -1];
 typedef char np_fits[NP <= I_L1RATE && NP <= NP_MAX ? 1 : -1];   /* (the patch's ids under the others') */
 #define CC_MAGIC 0x44u                          /* (0x43: before 0.9.55, the ids past the patch 4 lower) */
+#define MX2_AT 0x790u                           /* (1.2.14b: the slots' MACROS 1 and 2, after the slots' rest) */
+static struct { uint8_t magic, sum; int8_t m[32][16]; } umc;   /* per user slot: macro 1 and 2's four targets, then their four amounts */
+#define UMC_MAGIC 0x6Du
 #define WK_AT 0xC00u                            /* (the 2nd sector, after the slots' rest: the sound being made, AUTOSAVE) */
 static struct {
     uint8_t magic, sum, bank, idx;
@@ -131,6 +134,7 @@ typedef char work_fits[WK_AT >= UX_AT + sizeof uext && WK_AT + sizeof work <= 40
 static uint8_t wk_sum(void) { const uint8_t *b = (const uint8_t *)&work + 2; uint32_t i, x = 0x5Au; for (i = 2; i < sizeof work; i++) x = (x * 7u + *b++) & 0xFFu; return (uint8_t)x; }
 typedef char perf_fits_before_uext[sizeof perf <= UX_AT ? 1 : -1];   /* (the 2nd sector: SEQ/ARP/MACROS, then the slots' rest) */
 typedef char uext_fits[UX_AT + sizeof uext <= 4096u ? 1 : -1];
+typedef char umc_fits[UX_AT + sizeof uext <= MX2_AT && MX2_AT + sizeof umc <= WK_AT ? 1 : -1];
 static uint8_t ux_sum(void) { const uint8_t *b = (const uint8_t *)uext.p; uint32_t i, x = 0x77; for (i = 0; i < sizeof uext.p; i++) x = (x * 7u + b[i]) & 0xFFu; return (uint8_t)x; }
 static void ux_migrate(void)                    /* a store saved with 16 or 20 a slot: spread out, the new ones at their default */
 {
@@ -256,9 +260,9 @@ static void pl_defaults(void) { memset(&pl, 0, sizeof pl); pl.magic = PL_MAGIC; 
 #if defined(KAWA_WASM)
 static uint8_t w_store[32768];
 static uint32_t w_store_gen;
-static void store_load(void) { memcpy(ustore, w_store, sizeof ustore); memcpy(&perf, w_store + 4096, sizeof perf); memcpy(&uext, w_store + 4096 + UX_AT, sizeof uext); memcpy(&work, w_store + 4096 + WK_AT, sizeof work); memcpy(&sqx, w_store + 8192, sizeof sqx); memcpy(&dk, w_store + 12288, sizeof dk); memcpy(&pl, w_store + 20480, sizeof pl); memcpy(&sqy, w_store + 24576, sizeof sqy); }
+static void store_load(void) { memcpy(ustore, w_store, sizeof ustore); memcpy(&perf, w_store + 4096, sizeof perf); memcpy(&uext, w_store + 4096 + UX_AT, sizeof uext); memcpy(&umc, w_store + 4096 + MX2_AT, sizeof umc); memcpy(&work, w_store + 4096 + WK_AT, sizeof work); memcpy(&sqx, w_store + 8192, sizeof sqx); memcpy(&dk, w_store + 12288, sizeof dk); memcpy(&pl, w_store + 20480, sizeof pl); memcpy(&sqy, w_store + 24576, sizeof sqy); }
 static int store_save(void) { memcpy(w_store, ustore, sizeof ustore); w_store_gen++; return 0; }
-static int perf_save(void) { memcpy(w_store + 4096, &perf, sizeof perf); memcpy(w_store + 4096 + UX_AT, &uext, sizeof uext); memcpy(w_store + 4096 + WK_AT, &work, sizeof work); if (sqx_dirty) { memcpy(w_store + 8192, &sqx, sizeof sqx); sqx_dirty = 0; } if (dk_dirty) { memcpy(w_store + 12288, &dk, sizeof dk); dk_dirty = 0; } if (pl_dirty) { memcpy(w_store + 20480, &pl, sizeof pl); pl_dirty = 0; } if (sqy_dirty) { memcpy(w_store + 24576, &sqy, sizeof sqy); sqy_dirty = 0; } w_store_gen++; return 0; }
+static int perf_save(void) { memcpy(w_store + 4096, &perf, sizeof perf); memcpy(w_store + 4096 + UX_AT, &uext, sizeof uext); memcpy(w_store + 4096 + MX2_AT, &umc, sizeof umc); memcpy(w_store + 4096 + WK_AT, &work, sizeof work); if (sqx_dirty) { memcpy(w_store + 8192, &sqx, sizeof sqx); sqx_dirty = 0; } if (dk_dirty) { memcpy(w_store + 12288, &dk, sizeof dk); dk_dirty = 0; } if (pl_dirty) { memcpy(w_store + 20480, &pl, sizeof pl); pl_dirty = 0; } if (sqy_dirty) { memcpy(w_store + 24576, &sqy, sizeof sqy); sqy_dirty = 0; } w_store_gen++; return 0; }
 static int settings_write(void) { return settings_save(&set, sizeof set); }
 #else
 static void store_load(void)
@@ -266,6 +270,7 @@ static void store_load(void)
     if (!flash_ok || st_read(STORE_LO, ustore, sizeof ustore)) memset(ustore, 0xFF, sizeof ustore);
     if (!flash_ok || st_read(STORE_LO + 0x1000u, &perf, sizeof perf)) memset(&perf, 0xFF, sizeof perf);
     if (!flash_ok || st_read(STORE_LO + 0x1000u + UX_AT, &uext, sizeof uext)) memset(&uext, 0xFF, sizeof uext);
+    if (!flash_ok || st_read(STORE_LO + 0x1000u + MX2_AT, &umc, sizeof umc)) memset(&umc, 0xFF, sizeof umc);
     if (!flash_ok || st_read(STORE_LO + 0x1000u + WK_AT, &work, sizeof work)) memset(&work, 0xFF, sizeof work);
     if (!flash_ok || st_read(STORE_LO + 0x2000u, &sqx, sizeof sqx)) memset(&sqx, 0xFF, sizeof sqx);
     if (!flash_ok || st_read(STORE_LO + 0x3000u, &dk, sizeof dk)) memset(&dk, 0xFF, sizeof dk);
@@ -281,6 +286,7 @@ static int perf_save(void)                      /* the store's second sector: SE
     rc = fl_erase4k(STORE_LO + 0x1000u, &took);
     if (!rc) rc = fl_write(STORE_LO + 0x1000u, (const uint8_t *)&perf, sizeof perf);
     if (!rc) rc = fl_write(STORE_LO + 0x1000u + UX_AT, (const uint8_t *)&uext, sizeof uext);
+    if (!rc && umc.magic == UMC_MAGIC) rc = fl_write(STORE_LO + 0x1000u + MX2_AT, (const uint8_t *)&umc, sizeof umc);
     if (!rc && work.magic == WK_MAGIC) rc = fl_write(STORE_LO + 0x1000u + WK_AT, (const uint8_t *)&work, sizeof work);
     if (!rc && sqx_dirty) {                     /* (the third sector: only when SEQ BASS's long part changed) */
         rc = fl_erase4k(STORE_LO + 0x2000u, &took);
@@ -440,6 +446,37 @@ static uint8_t perf_sum(void)                   /* (up to the macros: they check
 static const uint8_t MC_D[16] = {D_CUT, D_RES, D_AP1, D_BP1, D_WOB, D_L1RATE, 0, 0, D_DRV, D_DRAMT, D_XMOD, D_NOISE, D_RVMIX, D_DLMIX, D_CHMIX, 0};
 static const int8_t MC_A[16] = {30, 25, 40, 40, 48, 16, 0, 0, 60, 50, 30, 12, 55, 40, 45, 0};
 static const char *const MC_NM[4] = {"GROWL", "WOBBLE", "DIRT", "SPACE"};
+static void perf_touch(void);
+static uint8_t umc_sum(void) { const uint8_t *b = (const uint8_t *)umc.m; uint32_t i, x = 0x55; for (i = 0; i < sizeof umc.m; i++) x = (x * 5u + b[i]) & 0xFFu; return (uint8_t)x; }
+/* (1.2.14b) MACROS 1 and 2 belong to the sound: a user slot keeps its own; a factory sound gets two that suit it */
+static void mc_set(uint32_t k, const uint8_t *d, const int8_t *a) { memcpy(perf.mc_dst + k * 4u, d, 4); memcpy(perf.mc_amt + k * 4u, a, 4); }
+static const uint8_t MCS_D[5][4] = {{D_CUT, D_RES, D_AP1, D_BP1}, {D_WOB, D_L1RATE, 0, 0}, {D_DRV, D_DRAMT, D_XMOD, D_NOISE}, {D_RVMIX, D_DLMIX, D_CHMIX, 0}, {D_CUT, D_RES, D_FENV, 0}};
+static const int8_t MCS_A[5][4] = {{30, 25, 40, 40}, {48, 16, 0, 0}, {60, 50, 30, 12}, {55, 40, 45, 0}, {40, 20, 30, 0}};
+static const char *const MCS_N[5] = {"GROWL", "WOBBLE", "DIRT", "SPACE", "TONE"};
+static void mc_for(const int8_t *p)             /* a factory sound's two: GROWL or TONE, then WOBBLE, DIRT or SPACE */
+{
+    int syn = p[P_STYLE] == ST_SYNTH, wob = (p[L1_DEP] >= 16 || p[L1_DEP] <= -16) && p[L1_DST];
+    mc_set(0u, MCS_D[syn ? 4 : 0], MCS_A[syn ? 4 : 0]);
+    mc_set(1u, MCS_D[syn ? 3 : wob ? 1 : 2], MCS_A[syn ? 3 : wob ? 1 : 2]);
+}
+static void mc_of_preset(uint32_t bank, uint32_t k, const int8_t *p)
+{
+    if (perf.mc_magic != MC_MAGIC) return;
+    if (bank && k < NUSER && umc.magic == UMC_MAGIC && umc.sum == umc_sum() && (uint8_t)umc.m[k][0] != 0xFFu) {
+        uint32_t j;
+        for (j = 0; j < 8u; j++) { perf.mc_dst[j] = (uint8_t)umc.m[k][j] < ND ? (uint8_t)umc.m[k][j] : 0u; perf.mc_amt[j] = umc.m[k][8u + j]; }
+    } else mc_for(p);
+    mc_val[0] = mc_val[1] = 0;
+    perf_touch();
+}
+static void mc_to_slot(uint32_t k)              /* SAVE: the macros 1 and 2 go with the sound */
+{
+    uint32_t j;
+    if (k >= NUSER) return;
+    if (umc.magic != UMC_MAGIC || umc.sum != umc_sum()) { memset(umc.m, 0xFF, sizeof umc.m); umc.magic = UMC_MAGIC; }
+    for (j = 0; j < 8u; j++) { umc.m[k][j] = (int8_t)perf.mc_dst[j]; umc.m[k][8u + j] = perf.mc_amt[j]; }
+    umc.sum = umc_sum();
+}
 static void mc_defaults(void)
 {
     memcpy(perf.mc_dst, MC_D, 16);
@@ -1003,6 +1040,33 @@ static uint32_t c3_col(void) { return hb.b == BTN_OCT_DOWN ? 1u : hb.b == BTN_OC
 static uint32_t hold_time(uint32_t b);
 #define PRE_BROWSING (page == PG_PRE && vcur[PG_PRE] < 2u)   /* (SAVE held there: a favorite) */
 static const char *hold_label(uint32_t b);
+/* ---- HELP (1.2.14b): GLO held shows what each button, key and knob does on the page shown; any button closes it */
+static uint8_t help_on;
+static uint32_t help_lines(const char **l)      /* the lines for where we are; returns how many (the title first) */
+{
+    uint32_t n = 0, vi = vidx();
+#define HL(x) l[n++] = (x)
+    if (win == 6u) { HL("FX PADS"); HL("WHITE 1-8: WOBBLE SPEED"); HL("WHITE 9-16: WOBBLE DEPTH, SHAPE"); HL("BLACK: EFFECTS WHILE HELD"); HL("REVERSE, STUTTER, DIVE, TAPE, DJ..."); HL("K1 CUTOFF \xB7 K2 RESO \xB7 K3 TYPE"); HL("ALGO: QUANTIZE \xB7 FX AGAIN: BACK"); return n; }
+    switch (page) {
+    case 0: HL("HOME"); HL("K1 CUTOFF \xB7 K2 WOBBLE \xB7 K3-K4 MACROS"); HL("SELECT: NEXT VIEW (LIVE MIX)"); HL("ALGO: KIND OF SOUND (SUB, REESE...)"); HL("PRESETS: NEXT SOUND"); HL("HOME HELD: THE BASS VIEW"); HL("FX HELD: THE KEYS PLAY EFFECTS"); HL("PLAY HELD: NOTES STAY ON (HOLD)"); break;
+    case PG_BASS: HL("EDIT \xB7 THE SOUND"); HL("EDIT AGAIN: BASS, OSC A, B, SUB, C"); HL("SELECT: ROW \xB7 ALGO: ITS VALUE"); HL("K1-K4: THE FIRST FOUR ROWS"); HL("MUTATE (BASS): A NEW SOUND NEARBY"); HL("  BACK TO 0: THE SOUND AS IT WAS"); HL("EDIT HELD: A RANDOM SOUND"); break;
+    case PG_ENV: HL("ENV \xB7 ENVELOPES"); HL("ENV AGAIN: AMP, PITCH / MOD"); HL("K1-K4: ATTACK DECAY SUSTAIN RELEASE"); HL("ENV HELD + A KNOB: MOD ENV ON IT"); break;
+    case PG_FILT:
+        if (vi == V_SEQ) { HL("SEQ BASS"); HL("WHITE KEYS: STEPS ON / OFF"); HL("STEP HELD + K1: ITS NOTE, K2: LENGTH"); HL("REC: RECORD \xB7 PLAY: START / STOP"); HL("OCT- / OCT+: THE PAGE OF 16 STEPS"); HL("OCT- HELD + BLACK 10: CLEAR"); HL("SEQ AGAIN: PIANO ROLL, DRUMS, GROOVE"); }
+        else if (vi == V_DRUM) { HL("DRUMS"); HL("BLACK 1-8: INSTRUMENT (AND PLAY IT)"); HL("WHITE KEYS: ITS STEPS"); HL("BLACK 9: MUTE \xB7 BLACK 10: CLEAR TRACK"); HL("OCT- HELD + BLACK 1-8: MUTE IT"); HL("OCT- HELD + BLACK 10: CLEAR ALL"); HL("STEP HELD + K1-K4: LOCK ITS SOUND"); HL("REC + PLAY: RECORD LIVE"); }
+        else if (vi == V_GROOVE) { HL("GROOVE"); HL("K1 STYLE \xB7 K2 DENSITY"); HL("K3 VARIATION \xB7 K4 FILL"); HL("PLAY: HEAR IT \xB7 TURN AGAIN"); HL("SCALE: KEYS AND BASS IN TUNE"); HL("THEN SEQ BASS / DRUMS TO EDIT"); HL("CLEAR PATTERN: LAST ROW"); }
+        else { HL("SEL \xB7 FILTER"); HL("K1 CUTOFF \xB7 K2 RESO \xB7 K3 ENV \xB7 K4 TYPE"); HL("SEL AGAIN: PERFORM, MORPH, FX LIVE,"); HL("  MACROS, MORPH A/B"); HL("SEL HELD: HEAR THE SAVED SOUND"); HL("SEQ: THE SEQUENCERS"); }
+        break;
+    case PG_LFO: HL("LFO \xB7 MOVEMENT"); HL("LFO AGAIN: LFO 1, 2, 3, STEP, MATRIX"); HL("LFO HELD + A KNOB: LFO 2 ON IT"); HL("  WITH OCT-: LFO 1 \xB7 OCT+: LFO 3"); HL("RECIPE (LFO 1): A WOBBLE IN ONE TURN"); HL("LFO ON LFO: DEST = WOB DEPTH / RATE"); break;
+    case PG_FX: HL("FX \xB7 EFFECTS"); HL("FX AGAIN: DIRT, SPACE, DYNAMICS, EQ,"); HL("  MASTER"); HL("FIRST ROW: THE EFFECT ON / OFF"); HL("FX HELD: KEYS = EFFECT PADS"); break;
+    case PG_PRE: HL("SOUNDS \xB7 ARP"); HL("PRESETS / K1: SCROLL \xB7 K3: LOAD"); HL("K2: FAVORITES \xB7 K4: CATEGORY"); HL("SAVE HELD IN A LIST: FAVORITE"); HL("SAVE: SAVE PAGE \xB7 KEYS TYPE A NAME"); HL("ARP AGAIN: THE ARPEGGIATOR"); break;
+    default: HL("GLO \xB7 SYSTEM"); HL("GLO AGAIN: SETUP, ADVANCED, MIDI"); HL("UI MODE: CLASSIC OR SHIFT"); HL("LOUPE: BIGGER TEXT"); break;
+    }
+    HL("OCT- + OCT+: ALL NOTES OFF");
+    HL("SAVE HELD: UNDO / REDO");
+#undef HL
+    return n;
+}
 static uint32_t ui_rng = 0x2545F491u;
 static uint32_t ui_rnd(void) { ui_rng ^= ui_rng << 13; ui_rng ^= ui_rng >> 17; ui_rng ^= ui_rng << 5; return ui_rng; }
 
@@ -1014,6 +1078,7 @@ static const char *mc_name(uint32_t k)
     uint32_t j;
     k &= 3u;
     if (perf.mc_magic == MC_MAGIC && !memcmp(perf.mc_dst + k * 4u, MC_D + k * 4u, 4) && !memcmp(perf.mc_amt + k * 4u, MC_A + k * 4u, 4)) return MC_NM[k];
+    if (perf.mc_magic == MC_MAGIC) for (j = 0; j < 5u; j++) if (!memcmp(perf.mc_dst + k * 4u, MCS_D[j], 4)) return MCS_N[j];   /* (1.2.14b: the sets the sounds use, by their targets) */
     for (j = 0; j < 4u; j++) {
         uint32_t q = k * 4u + j;
         if (perf.mc_magic == MC_MAGIC && perf.mc_dst[q] && perf.mc_amt[q] && perf.mc_dst[q] < ND) {
@@ -1148,6 +1213,7 @@ static void load_preset(uint32_t bank, uint32_t k)
     } else
         preset_factory(k, p, pname);
     memcpy(patch, p, NP_MAX);
+    mc_of_preset(bank, k, p);                   /* (1.2.14b: its MACROS 1 and 2) */
     if (!fx_flush) fx_flush = 1;                /* (the last sound's echoes and reverb do not play on under this one) */
     set.bank = (uint8_t)bank;
     set.idx = (uint8_t)k;
@@ -1174,6 +1240,7 @@ static void save_user(uint32_t k)
     }
     memcpy(uext.p[k], patch + NP_STORE, NP_MAX - NP_STORE);
     uext.sum = ux_sum();
+    mc_to_slot(k);                              /* (1.2.14b: and its MACROS 1 and 2) */
     tag_ok = 0;
     if (store_save() || perf_save()) { toast("SAVE FAILED"); return; }
     pdirty = 0;
@@ -2320,10 +2387,7 @@ static const char *item_name(uint32_t id)
     case G_LV_TAPE: return "TAPE STOP";
     case G_LV_PRATE: return "PUMP RATE";
     case G_LV_FRES: return "FILTER RESO";
-    case G_MC1: return "MACRO 1";
-    case G_MC2: return "MACRO 2";
-    case G_MC3: return "MACRO 3";
-    case G_MC4: return "MACRO 4";
+    case G_MC1: case G_MC2: case G_MC3: case G_MC4: { const char *n = mc_name(id - G_MC1); static const char *const MN[4] = {"MACRO 1", "MACRO 2", "MACRO 3", "MACRO 4"}; return n[0] == 'M' && n[2] == 0 ? MN[id - G_MC1] : n; }   /* (1.2.14b: its name: GROWL, SPACE...) */
     case G_MC_DST: return "TARGET";
     case G_MC_AMT: return "AMOUNT";
     case G_EQ_F: return "FREQUENCY";
@@ -2338,6 +2402,19 @@ static const char *item_sname(uint32_t id)
     uint32_t e;
     int k = osc_pk(id, &e);
     if (k) return k == 4 ? ENG_P4[e % NENG] : ENG_P[e % NENG][k - 1];   /* (P4: its own table; 1.0.34, ENG_P[e][3] ran past the last engine) */
+    switch (id) {                               /* (1.2.14b: short names for the small cells) */
+    case G_CLEAR: return "CLEAR";
+    case G_SQ_CHAIN: return "CHAIN";
+    case G_SQ_CHPOS: return "CH.POS";
+    case G_SQ_CHPAT: return "CH.PAT";
+    case G_SQ_LKP: return "P-LOCK";
+    case G_SQ_LKV: return "LOCK V.";
+    case G_MU_LOCK: return "M.LOCK";
+    case G_WOB_RCP: return "RECIPE";
+    case G_CLICK: return "CLICK";
+    case G_GR_KICK: return "KICK";
+    default: break;
+    }
     if (id == I_L1RATE || id == I_L2RATE) return "RATE";
     if (item_patch(id)) return PD[id].sname;
     if (id >= G_GR_STYLE && id <= G_GR_LEN) { static const char *const GS[11] = {"STYLE", "DENS", "VAR", "FILL", "SCALE", "ROOT", "B.DENS", "OCT", "SLIDE", "KICK", "STEPS"}; return GS[id - G_GR_STYLE]; }
@@ -2476,7 +2553,7 @@ static void item_text(uint32_t id, char *b)
             break;
         }
         case G_RS_LEN: { char *q = fmt_u(b, 2u + (uint32_t)v, 0); str_cat(q, " s"); break; }
-        case G_MUTATE: if (!v) str_cat(b, "OFF \xB7 TURN +"); else { char *q = fmt_u(b, (uint32_t)v * 100u / 127u, 0); str_cat(q, " %"); } break;
+        case G_MUTATE: if (!v) str_cat(b, "OFF"); else { char *q = fmt_u(b, (uint32_t)v * 100u / 127u, 0); str_cat(q, " %"); } break;
         case G_MU_LOCK: { static const char *const L[4] = {"NONE", "ENGINES", "FILTER", "BOTH"}; str_cat(b, L[v & 3]); break; }
         case G_WOB_RCP: { static const char *const L[5] = {"-", "YOY", "WUB", "NEURO", "TALK"}; str_cat(b, L[(uint32_t)v % 5u]); break; }
         case G_QLFO: str_cat(b, v ? "LFO 2" : "LFO 1"); break;
@@ -2510,7 +2587,7 @@ static void item_text(uint32_t id, char *b)
             *b = 0;
             break;
         }
-        case G_CLEAR: str_cat(b, clr_arm && fm1_ms - clr_ms <= 3000u ? "AGAIN: CLEARS" : "TURN TWICE"); break;
+        case G_CLEAR: str_cat(b, clr_arm && fm1_ms - clr_ms <= 3000u ? "AGAIN!" : "TURN x2"); break;
         case G_SQ_STEP: b = fmt_u(b, (uint32_t)v + 1u, 2); b = str_cat(b, "/"); fmt_u(b, sq_pat()->len, 2); break;
         case G_SQ_NOTE:
             if (!(*sq_fp(perf.cur, sq_cur_step) & SF_ON)) { str_cat(b, "REST"); break; }
@@ -3307,7 +3384,7 @@ static uint32_t hold_time(uint32_t b)           /* how long until the held actio
     if (b == BTN_FX) return 600u;
     if (b == BTN_REC && sq_play) return 0u;    /* (playing: REC held records the knobs, or erases) */
     if (b == BTN_HOME || b == BTN_REC) return 800u;
-    if (b == BTN_GLO) return 900u;
+    if (b == BTN_GLO) return 600u;
     if (b == BTN_OCT_UP && win == 7u) return 0u;   /* (PERFORM: OCT+ held is the pads) */
     if (b <= BTN_OCT_UP && (dk_view() || sb_view())) return 0u;   /* (DRUMS: OCT- held + a black key mutes; no UNDO there, SAVE held + OCT- still) */
     if (b <= BTN_OCT_UP) return 1000u;      /* (no knob turned: UNDO / REDO; with one it is SHIFT) */
@@ -3325,10 +3402,10 @@ static const char *hold_label(uint32_t b)
     if (b == BTN_SAVE) return save_view() ? "WRITE THE SOUND" : "UNDO / REDO";
     if (b == BTN_SEL) return "COMPARE: THE SAVED SOUND";
     if (b == BTN_FX) return win == 6u ? "BACK" : "FX PADS: THE KEYS PLAY EFFECTS";
-    if (b == BTN_HOME) return "A + B: THE TWO OSCILLATORS";
+    if (b == BTN_HOME) return "BASS: THE TWO ENGINES";
     if (b == BTN_REC && sq_play) return "AUTOMATION: TURN A KNOB \xB7 NONE: ERASE";
     if (b == BTN_REC) return "PANIC: ALL NOTES OFF";
-    if (b == BTN_GLO) return set.ui ? "BACK TO CLASSIC MODE" : "SWITCH TO SHIFT MODE";
+    if (b == BTN_GLO) return help_on ? "CLOSE THE HELP" : "HELP: WHAT DOES WHAT HERE";   /* (1.2.14b; CLASSIC / SHIFT: GLO > UI MODE) */
     if (b == BTN_OCT_DOWN) return "UNDO  (OR TURN A KNOB: SHIFT)";
     if (b == BTN_OCT_UP) return "REDO  (OR TURN A KNOB: SHIFT)";
     if (b == BTN_PLAY) return hold ? "HOLD OFF" : "HOLD: THE KEYS STAY ON";
@@ -3522,6 +3599,9 @@ static void ui_input(void)
         ask_ms = fm1_ms;
         prev_keys = now;                        /* (a key held now does not play when the screen goes) */
         return;
+    } else if (help_on && (pr || ne)) {         /* (1.2.14b) the HELP open: any button or key closes it, and does nothing else */
+        help_on = 0; g_force = 1; pr = 0; prev_keys = now;
+        return;
     } else if (ask_on == 2u) {                  /* the very first start: the look, OCT- / OCT+ or a knob go through four, any other button says yes */
         int32_t mv = 0;
         for (b = 0; b < 7u; b++) if ((d = fm1_enc_take(b)) != 0) mv += d > 0 ? 1 : -1;
@@ -3576,7 +3656,7 @@ static void ui_input(void)
                 vcur[page] = (uint8_t)(j - PAGE_V0[page]); win = 0; vpop_ms = 0; g_force = 1; hb.next = 0;
             }
             else if (hb.b == BTN_REC) { panic_all(); hb.next = 0; }
-            else if (hb.b == BTN_GLO) { item_set(G_UI, set.ui ? 0 : 1); set_dirty = 1; set_ms = fm1_ms; toast(set.ui ? "SHIFT MODE" : "CLASSIC MODE"); hb.next = 0; }
+            else if (hb.b == BTN_GLO) { help_on = (uint8_t)!help_on; g_force = 1; hb.next = 0; }   /* (1.2.14b: the HELP of the page shown) */
             else if (hb.b <= BTN_OCT_UP) { if (hb.b == BTN_OCT_DOWN) undo(); else redo(); hb.next = 0; }
             else { randomize((uint32_t)page_of_btn(hb.b)); hb.next = 0; }
             hb.fired = 1;
