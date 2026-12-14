@@ -71,7 +71,7 @@ def build(L):
                       '<li>Change de son avec <kbd>PRESETS</kbd> (ou ALGO sur HOME, par type). C’est tout : le reste du manuel sert quand tu veux aller plus loin.</li>')) + '</ol></div>'))
 
     # 2 buttons
-    rows = [("HOME", T("PLAY, LIVE MIX, VISUAL (a shape the sound bends) (K1 CUTOFF, K2 WOBBLE, K3 · K4 the sound's two MACROS)", "PLAY, LIVE MIX, VISUAL (une forme que le son déforme) (K1 CUTOFF, K2 WOBBLE, K3 · K4 les deux MACROS du son)"), T("<b>BASS</b>: the two engines, MUTATE", "<b>BASS</b> : les deux moteurs, MUTATE")),
+    rows = [("HOME", T("PLAY, LIVE MIX, VISUAL (a shape the sound bends) (K1 CUTOFF, K2 RATE / SYNC, K3 · K4 the sound's two MACROS)", "PLAY, LIVE MIX, VISUAL (une forme que le son déforme) (K1 CUTOFF, K2 RATE / SYNC, K3 · K4 les deux MACROS du son)"), T("<b>BASS</b>: the two engines, MUTATE", "<b>BASS</b> : les deux moteurs, MUTATE")),
             ("EDIT", T("BASS (A + B, MUTATE, BOUNCE), OSC A, OSC B, SUB, OSC C (sample)", "BASS (A + B, MUTATE, BOUNCE), OSC A, OSC B, SUB, OSC C (sample)"), T("random of the page", "aléatoire de la page")),
             ("ENV", T("amp, mod envelopes", "enveloppes ampli, mod"), T("+ knob: the mod envelope on it", "+ potard : l’enveloppe de mod dessus")),
             ("SEQ", T("SEQ BASS, PIANO ROLL, DRUMS, GROOVE", "SEQ BASS, PIANO ROLL, DRUMS, GROOVE"), T("random of the page", "aléatoire de la page")),
@@ -291,7 +291,7 @@ def build(L):
     o.append(dbar)
     spec = "CAHIER-DES-CHARGES.md" if fr else "docs/SPECIFICATIONS.md"
     o.append(f'<footer>{t(T("K-WASUB is free software (GPL-3.0), born from", "K-WASUB est un logiciel libre (GPL-3.0), né de"))} <a href="https://github.com/Guizmoh/Kawa-Tracker-Fm1">KAWA</a> (Omnipotard / Leo Kuroshita, Hügelton Instruments). '
-             f'{t(T("BETA version 1.2.16b, tested on the FM-1 hardware. Tell me what you see on yours (GitHub, Issues).", "Version BÊTA 1.2.16b, testée sur le FM-1. Dis-moi ce que tu vois sur le tien (GitHub, Issues)."))} <a href="index.html">← {t(T("Home", "Accueil"))}</a> · <a href="{spec}">{t(T("Specifications", "Cahier des charges"))}</a></footer>')
+             f'{t(T("BETA version 1.2.17b, tested on the FM-1 hardware. Tell me what you see on yours (GitHub, Issues).", "Version BÊTA 1.2.17b, testée sur le FM-1. Dis-moi ce que tu vois sur le tien (GitHub, Issues)."))} <a href="index.html">← {t(T("Home", "Accueil"))}</a> · <a href="{spec}">{t(T("Specifications", "Cahier des charges"))}</a></footer>')
     o.append('</main></div>')
     o.append(f'<a class="fab" href="{KOFI}" target="_blank" rel="noopener">☕ {t(T("Support K-WASUB", "Soutenir K-WASUB"))}</a>')
     o.append('''<script>

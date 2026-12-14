@@ -49,7 +49,7 @@ typedef struct {
 #define OSCV(L, X) {LY_LIST, "OSCILLATOR " L, 11, {X##_ENG, X##_P1, X##_P2, X##_P3, X##_P4, X##_LVL, X##_OCT, X##_SEMI, X##_FINE, V_MODE, V_GLIDE}, "EDIT"}   /* (the voice mode and the glide at the bottom: one voice plays both oscillators) */
 #define FXV(...) {LY_LIST, "FX RACK", 4, {__VA_ARGS__}, "FX"}
 static const view_t VIEWS[] = {               /* (1.2.0b: fewer pages, the main settings on each button's first view) */
-    {LY_PLAY, "CURRENT PATCH", 4, {F_CUT, L1_DEP, G_MC1, G_MC2}, "HOME"},   /* (1.2.14b: K3 K4 the sound's two MACROS) */
+    {LY_PLAY, "CURRENT PATCH", 4, {F_CUT, I_L1RATE, G_MC1, G_MC2}, "HOME"},   /* (1.2.14b: K3 K4 the sound's two MACROS; 1.2.17b: K2 the wobble's RATE / SYNC again) */
     {LY_PLAY, "LIVE MIX", 4, {S_LVL, DR_AMT, DL_MIX, MS_VOL}, "HOME"},
     {LY_LIST, "BASS", 16, {A_ENG, B_ENG, I_ABMIX, X_MODE, X_AMT, A_P1, B_P1, A_P4, B_P4, S_LVL, G_MUTATE, G_MU_LOCK, G_RS_GO, A_LVL, B_LVL, X_DRIFT}, "EDIT"},   /* (the two engines and how they meet; HOME held opens it too) */
     OSCV("A", A), OSCV("B", B),
@@ -1085,7 +1085,7 @@ static uint32_t help_lines(const char **l)      /* the lines for where we are; r
 #define HL(x) l[n++] = (x)
     if (win == 6u) { HL("FX PADS"); HL("WHITE 1-8: WOBBLE SPEED"); HL("WHITE 9-16: WOBBLE DEPTH, SHAPE"); HL("BLACK: EFFECTS WHILE HELD (OR LATCHED)"); HL("REVERSE, STUTTER, DIVE, TAPE, DJ..."); HL("K1 CUTOFF \xB7 K2 RESO \xB7 K3 TYPE"); HL("ALGO: QUANTIZE \xB7 OCT+: LATCH"); HL("FX HELD AGAIN: BACK"); return n; }
     switch (page) {
-    case 0: HL("HOME"); HL("K1 CUTOFF \xB7 K2 WOBBLE \xB7 K3-K4 MACROS"); HL("SELECT: NEXT VIEW (LIVE MIX)"); HL("ALGO: KIND OF SOUND (SUB, REESE...)"); HL("PRESETS: NEXT SOUND"); HL("HOME HELD: THE BASS VIEW"); HL("FX HELD: THE KEYS PLAY EFFECTS"); HL("PLAY HELD: NOTES STAY ON (HOLD)"); break;
+    case 0: HL("HOME"); HL("K1 CUTOFF \xB7 K2 RATE/SYNC \xB7 K3-K4 MACROS"); HL("SELECT: NEXT VIEW (LIVE MIX)"); HL("ALGO: KIND OF SOUND (SUB, REESE...)"); HL("PRESETS: NEXT SOUND"); HL("HOME HELD: THE BASS VIEW"); HL("FX HELD: THE KEYS PLAY EFFECTS"); HL("PLAY HELD: NOTES STAY ON (HOLD)"); break;
     case PG_BASS: HL("EDIT \xB7 THE SOUND"); HL("EDIT AGAIN: BASS, OSC A, B, SUB, C"); HL("SELECT: ROW \xB7 ALGO: ITS VALUE"); HL("K1-K4: THE FIRST FOUR ROWS"); HL("MUTATE (BASS): A NEW SOUND NEARBY"); HL("  BACK TO 0: THE SOUND AS IT WAS"); HL("EDIT HELD: A RANDOM SOUND"); break;
     case PG_ENV: HL("ENV \xB7 ENVELOPES"); HL("ENV AGAIN: AMP, PITCH / MOD"); HL("K1-K4: ATTACK DECAY SUSTAIN RELEASE"); HL("ENV HELD + A KNOB: MOD ENV ON IT"); break;
     case PG_FILT:
