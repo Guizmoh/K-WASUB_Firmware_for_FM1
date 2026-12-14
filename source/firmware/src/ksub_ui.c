@@ -450,14 +450,15 @@ static void perf_touch(void);
 static uint8_t umc_sum(void) { const uint8_t *b = (const uint8_t *)umc.m; uint32_t i, x = 0x55; for (i = 0; i < sizeof umc.m; i++) x = (x * 5u + b[i]) & 0xFFu; return (uint8_t)x; }
 /* (1.2.14b) MACROS 1 and 2 belong to the sound: a user slot keeps its own; a factory sound gets two that suit it */
 static void mc_set(uint32_t k, const uint8_t *d, const int8_t *a) { memcpy(perf.mc_dst + k * 4u, d, 4); memcpy(perf.mc_amt + k * 4u, a, 4); }
-static const uint8_t MCS_D[5][4] = {{D_CUT, D_RES, D_AP1, D_BP1}, {D_WOB, D_L1RATE, 0, 0}, {D_DRV, D_DRAMT, D_XMOD, D_NOISE}, {D_RVMIX, D_DLMIX, D_CHMIX, 0}, {D_CUT, D_RES, D_FENV, 0}};
-static const int8_t MCS_A[5][4] = {{30, 25, 40, 40}, {48, 16, 0, 0}, {60, 50, 30, 12}, {55, 40, 45, 0}, {40, 20, 30, 0}};
-static const char *const MCS_N[5] = {"GROWL", "WOBBLE", "DIRT", "SPACE", "TONE"};
-static void mc_for(const int8_t *p)             /* a factory sound's two: GROWL or TONE, then WOBBLE, DIRT or SPACE */
+static const uint8_t MCS_D[7][4] = {{D_CUT, D_RES, D_AP1, D_BP1}, {D_WOB, D_L1RATE, 0, 0}, {D_DRV, D_DRAMT, D_XMOD, D_NOISE}, {D_RVMIX, D_DLMIX, D_CHMIX, 0}, {D_CUT, D_RES, D_FENV, 0},
+                                     {D_FENV, D_XMOD, D_AP2, 0}, {D_L2DEP, D_CHMIX, 0, 0}};
+static const int8_t MCS_A[7][4] = {{30, 25, 40, 40}, {48, 16, 0, 0}, {60, 50, 30, 12}, {55, 40, 45, 0}, {40, 20, 30, 0}, {40, 35, 35, 0}, {45, 45, 0, 0}};
+static const char *const MCS_N[7] = {"GROWL", "WOBBLE", "DIRT", "SPACE", "TONE", "BITE", "MOTION"};   /* (1.2.16b: BITE, MOTION: not DIRT and SPACE twice, those are M3 and M4) */
+static void mc_for(const int8_t *p)             /* a factory sound's two: GROWL or TONE, then WOBBLE, BITE or MOTION */
 {
     int syn = p[P_STYLE] == ST_SYNTH, wob = (p[L1_DEP] >= 16 || p[L1_DEP] <= -16) && p[L1_DST];
     mc_set(0u, MCS_D[syn ? 4 : 0], MCS_A[syn ? 4 : 0]);
-    mc_set(1u, MCS_D[syn ? 3 : wob ? 1 : 2], MCS_A[syn ? 3 : wob ? 1 : 2]);
+    mc_set(1u, MCS_D[syn ? 6 : wob ? 1 : 5], MCS_A[syn ? 6 : wob ? 1 : 5]);
 }
 static void mc_of_preset(uint32_t bank, uint32_t k, const int8_t *p)
 {
@@ -1114,7 +1115,7 @@ static const char *mc_name(uint32_t k)
     uint32_t j;
     k &= 3u;
     if (perf.mc_magic == MC_MAGIC && !memcmp(perf.mc_dst + k * 4u, MC_D + k * 4u, 4) && !memcmp(perf.mc_amt + k * 4u, MC_A + k * 4u, 4)) return MC_NM[k];
-    if (perf.mc_magic == MC_MAGIC) for (j = 0; j < 5u; j++) if (!memcmp(perf.mc_dst + k * 4u, MCS_D[j], 4)) return MCS_N[j];   /* (1.2.14b: the sets the sounds use, by their targets) */
+    if (perf.mc_magic == MC_MAGIC) for (j = 0; j < 7u; j++) if (!memcmp(perf.mc_dst + k * 4u, MCS_D[j], 4)) return MCS_N[j];   /* (1.2.14b: the sets the sounds use, by their targets) */
     for (j = 0; j < 4u; j++) {
         uint32_t q = k * 4u + j;
         if (perf.mc_magic == MC_MAGIC && perf.mc_dst[q] && perf.mc_amt[q] && perf.mc_dst[q] < ND) {

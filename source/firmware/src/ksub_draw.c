@@ -2075,7 +2075,7 @@ static void draw_pads(void)
 /* PERFORM (SEL): the four macros, the morph, the wobble, the pads; nothing to scroll */
 static void draw_perf(void)
 {
-    static const char *const PBS[NPB] = {"S4", "S8", "S16", "S32", "TAPE", "LP", "HP", "PUMP", "SAT", "PHS", "CRSH"};
+    static const char *const PBS[NPB] = {"REV", "S8", "S16", "DIVE", "TAPE", "LP", "HP", "PUMP", "SAT", "FRZ", "CRSH"};   /* (1.2.16b: as the pads are now) */
     uint32_t k, padl = (fm1_in.buttons >> BTN_OCT_UP) & 1u, cur = 99;
     char t[40], b[24], *p;
     int32_t ex = mx_mode == MX_XY ? mx_ex : mx_x, ey = mx_mode == MX_XY ? mx_ey : mx_y;
@@ -2309,8 +2309,7 @@ static void draw_win(void)
         {                                       /* (its name: GROWL WOBBLE DIRT SPACE while they are the first ones, else M1..M4) */
             const char *nm = mc_name(k);
             if (nm[0] == 'M' && nm[1] >= '1' && nm[1] <= '4' && !nm[2]) { p = str_cat(t, "M"); *p++ = (char)('1' + k); *p = 0; }
-            else if (!memcmp(perf.mc_dst + k * 4u, MC_D + k * 4u, 4) && !memcmp(perf.mc_amt + k * 4u, MC_A + k * 4u, 4)) str_cat(t, nm);
-            else { p = str_cat(t, "M"); *p++ = (char)('1' + k); *p = 0; }
+            else str_cat(t, nm);                 /* (1.2.16b: the sound's sets named too: GROWL, BITE, TONE...) */
         }
         g_text(T_M, 10, y + 3, t, on ? K_LIME : K_WHITE);
         item_text(G_MC1 + k, b);
