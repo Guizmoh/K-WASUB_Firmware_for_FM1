@@ -867,9 +867,10 @@ static void gr_drums(void)                     /* the style's rhythm, thinned or
         for (t = DK_CLAP; t < NDK; t++) {      /* (the kick and the snare stay as the style has them) */
             uint8_t bit = (uint8_t)(1u << t);
             if ((q->on[i] & bit) && dn < 5u && gr_chance((5u - dn) * 18u)) { q->on[i] &= (uint8_t)~bit; q->acc[i] &= (uint8_t)~bit; }
-            else if (!(q->on[i] & bit) && dn > 5u && (t == DK_CH || t == DK_PERC || (t == DK_OH && i % 4u == 2u)) && gr_chance((dn - 5u) * (t == DK_CH ? 14u : 6u))) q->on[i] |= bit;
+            else if (!(q->on[i] & bit) && dn > 5u && (t == DK_CH || (t == DK_OH && i % 4u == 2u)) && gr_chance((dn - 5u) * (t == DK_CH ? 14u : 6u))) q->on[i] |= bit;
             else if (gr[2] && (q->on[i] & bit) && t != DK_CH && gr_chance(10u)) { uint32_t j = (i + 1u) % len; if (!(q->on[j] & bit)) { q->on[i] &= (uint8_t)~bit; q->on[j] |= bit; } }
         }
+    for (i = 0; i < len; i++) { q->on[i] &= (uint8_t)~(1u << DK_PERC); q->acc[i] &= (uint8_t)~(1u << DK_PERC); }   /* (1.2.19b: no PERC in GROOVE: the cowbell) */
     if (fill) {                                /* LIGHT: snares on the last 2 steps, MEDIUM: 4, BIG: 4 with toms and a cymbal on the 1 */
         uint32_t n = fill == 1u ? 2u : 4u;
         for (i = len - n; i < len; i++) { q->on[i] |= 1u << DK_SNARE; q->pc[DK_SNARE][i] = 0; if (fill == 3u && i % 2u) q->on[i] |= 1u << DK_TOM; }
