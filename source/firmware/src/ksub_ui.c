@@ -3952,7 +3952,7 @@ static void app_init(void)
     pre_old = ok && set.askv < 13u;             /* (a save from before 1.1.03: the factory sounds' old order) */
     font_old = ok && set.askv < 14u;            /* (a save from before 1.2.0b: nine fonts) */
     if (!ok) {
-        set.grid = set.browse = 0; set.font = 2; set.theme = 6; set.pal = 3;   /* (1.2.4b: RIBBON CLASSIC, MINT, TEKTUR) */
+        set.grid = set.browse = 0; set.font = 1; set.theme = 6; set.pal = 7;   /* (1.2.4b: RIBBON CLASSIC; 1.2.18b: ICE, OUTFIT) */
         memset(set.fav, 0, sizeof set.fav); memset(set.fav2, 0, sizeof set.fav2); memset(set.fav3, 0, sizeof set.fav3);
         set.ver = 6; set.midich = 0; set.clock = 0; set.oct = 0xFF; set.bpm10 = 1400; set.bank = 0; set.idx = 0; set.cores = 1; set.accel = 2; set.c3col = 0; set.ui = 0; set.ask = 0; set.zoom = 1; set.mstart = 1; set.mprog = 1; set.mclk = 2; set.contrast = 1; set.norm = 1; set.deep = 1; set.bri = 3; set.qlfo = 1; set.eng8 = 0; set.asave = 1; set.lang = 0; set.askv = 7;
     }

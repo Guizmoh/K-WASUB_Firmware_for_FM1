@@ -977,6 +977,7 @@ static void rows_g(const view_t *v, int32_t x, int32_t y0, int32_t w, int32_t h,
         char b[24];
         item_text(id, b);
         row_g(x, y0 + (int32_t)i * step, w, h, item_name(id), b, top + i == c, id == G_CPU ? K_GREY : K_CYAN, f);
+        if (theme == TH_RIBBON || theme == TH_RIBBONC) { int32_t kk = knob_of(v, id); if (kk >= 0 && g_vis(y0 + (int32_t)i * step + 4, h - 8)) g_rect(x + 2, y0 + (int32_t)i * step + 4, 3, h - 8, PAL_BW ? K_WHITE : KNOB_RGB[kk]); }   /* (RIBBON: K1-K4's rows marked in their colour) */
     }
 }
 static void draw_vbox(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t id, int sel, const char *lab)
@@ -1653,6 +1654,11 @@ static void hint_overlay(const view_t *v, uint32_t vi)   /* (the themes with no 
     g_text_c(g_hint(fb, 226) == T_XS ? g_fit(T_XS, fb, 226) : g_hint(fb, 226), 120, 209, fb, K_WHITE);
     g_text_c(g_hint(l2, 226) == T_XS ? g_fit(T_XS, l2, 226) : g_hint(l2, 226), 120, 223, l2, K_LIME);
 }
+static uint16_t rb_hue(void)                    /* (1.2.18b) RIBBON: the page's own colour, half way to the palette's accent */
+{
+    static const uint16_t H[NPAGE] = {0, RGB(84, 200, 255), RGB(255, 150, 60), RGB(255, 96, 160), RGB(170, 120, 255), RGB(255, 92, 92), RGB(255, 204, 64), RGB(120, 170, 220)};
+    return page && !PAL_BW ? g_mix(K_LIME, H[page % NPAGE], 170) : K_LIME;
+}
 static void th_ribbon(const view_t *v, uint32_t vi, int classic)
 {
     const int32_t wy = 26, wh = 206;
@@ -1668,7 +1674,7 @@ static void th_ribbon(const view_t *v, uint32_t vi, int classic)
             int32_t j = (int32_t)vi + k, cx = 120 + k * 50 + off / 4;
             if (j < 0 || j >= (int32_t)nv || VIEWS[j].lay == LY_EQ) continue;
             b[0] = 0; rb_name((uint32_t)j, b);
-            if (!k) rb_rrect(cx - 24, 3, 48, 13, 6, K_LIME, K_LIME);
+            if (!k) rb_rrect(cx - 24, 3, 48, 13, 6, rb_hue(), rb_hue());
             text_c_in(T_XS, cx, 5, 46, b, k ? K_GREY : K_INK);
         }
         g_rect(0, 18, 240, 1, K_LINE);
@@ -1683,8 +1689,8 @@ static void th_ribbon(const view_t *v, uint32_t vi, int classic)
     }
     wx += off;
     rb_rrect(wx + 4, wy + 6, ww, wh, 8, g_mix(K_BG, 0x0000u, 140), g_mix(K_BG, 0x0000u, 200));   /* the shadow */
-    rb_frame(wx, wy, ww, wh, 8, g_mix(K_LINE, K_WARM, 170), g_mix(K_PANEL, K_WARM, 30), K_PANEL);   /* (1.2.14b: the rim a warmer tint) */
-    rb_rrect(wx + 1, wy + 1, ww - 2, 26, 7, g_mix(K_PANEL, K_LIME, 90), K_PANEL);   /* its head: the title, what it is */
+    rb_frame(wx, wy, ww, wh, 8, g_mix(K_LINE, rb_hue(), 190), g_mix(K_PANEL, rb_hue(), 30), K_PANEL);   /* (1.2.18b: the rim in the page's colour) */
+    rb_rrect(wx + 1, wy + 1, ww - 2, 26, 7, g_mix(K_PANEL, rb_hue(), 120), K_PANEL);   /* its head: the title, what it is */
     g_clip(wx + 2, wy + 1, wx + ww - 2, wy + 27);
     g_text(g_fit(T_M, ti, ww - 46), wx + 8, wy + 4, ti, K_WHITE);
     help_tag(wx + ww - 7, wy + 5);              /* (1.2.15b: where the HELP is, in the window's head) */
