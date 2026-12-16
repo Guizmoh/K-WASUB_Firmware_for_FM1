@@ -54,7 +54,9 @@ static const uint16_t PALS[25][KC_N] = {
 };
 static const char *const PAL_NAME[7][2] = {{"FLUO GREEN", "TOXIC"}, {"STUDIO", "OCEAN"}, {"PURE", "PURE RED"}, {"RACK", "MAGMA"}, {"VOLT", "CYBER"}, {"EMBER", "ICE NEON"}, {"EMBER", "ICE NEON"}};
 static uint16_t kc[KC_N];
-static uint8_t theme, theme_pal, g_rad;        /* (g_rad: a RAD palette, the gradient version of theme_pal) */
+static uint8_t theme, theme_pal, g_rad;
+static uint16_t kc_acc2;                        /* (1.2.20b) a second, soft accent: the knobs' boxes, the line of the picture */
+static uint8_t g_duo = 1;                       /* (1.2.20b) the touches of colour on (off: one colour, as before) */        /* (g_rad: a RAD palette, the gradient version of theme_pal) */
 #define NPAL_BASE 13u                           /* the palettes: 0..12, then their RAD versions 13..25 */
 #define PAL_SKY 11u
 static uint16_t g_rtop, g_rbot, g_rcell;        /* RAD: the background's top and bottom, the cards' bottom */
@@ -119,9 +121,16 @@ static void theme_set(uint32_t t, uint32_t pal)
         kc[KC_PANEL] = g_mix(kc[KC_PANEL], PALS[k][KC_PANEL], 128u);
     }
     lum_gap(KC_WHITE, 120u); lum_gap(KC_GREY, 70u); lum_gap(KC_LIME, 70u);   /* (the text always stands off its background) */
+    {                                           /* (1.2.20b) the second accent: a soft gold beside a cold accent, a pale cyan beside a warm one */
+        uint32_t r = kc[KC_LIME] >> 11, g = (kc[KC_LIME] >> 6) & 31u, b = kc[KC_LIME] & 31u;
+        kc_acc2 = r > b && r * 4u >= g * 3u ? g_mix(kc[KC_CYAN], kc[KC_WHITE], 70) : g_mix(kc[KC_LIME], RGB(255, 206, 84), 225);
+        g_duo = !PAL_BW;
+        if (!g_duo) kc_acc2 = kc[KC_LIME];
+    }
     if (g_bri < 3u) {                           /* ECO, NORMAL, BRIGHT: every channel scaled on its own; MAX: the colours as drawn */
         static const uint16_t F[3] = {104, 168, 218};
         for (i = 0; i < KC_N; i++) kc[i] = bri_px(kc[i], F[g_bri]);
+        kc_acc2 = bri_px(kc_acc2, F[g_bri]);
     }
 }
 #define K_BG kc[KC_BG]
@@ -137,6 +146,7 @@ static void theme_set(uint32_t t, uint32_t pal)
 #define K_WAVE kc[KC_WAVE]
 #define K_INK kc[KC_INK]
 #define K_MOD kc[KC_MOD]
+#define K_ACC2 kc_acc2
 #define K_WARM g_mix(kc[KC_LIME], 0xFEA7u, 110)   /* (1.2.14b) the accent pulled towards yellow: the windows' rims, the pop-ups */
 
 /* the fonts: three families (1.2.0b: SANS DejaVu Sans Bold, OUTFIT, TEKTUR; the six others went, 60 KB of flash for the

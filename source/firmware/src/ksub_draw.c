@@ -72,7 +72,7 @@ static void draw_poly(int32_t x, int32_t y, int32_t w, int32_t h, const int16_t 
         if (g_wgrad && c == K_WAVE) {           /* (SYNTHWAVE RAD: yellow, then orange, then light red, left to right) */
             uint32_t t = i * 512u / n;
             cc = t < 256u ? g_mix(RGB(255, 230, 40), RGB(255, 140, 20), t) : g_mix(RGB(255, 140, 20), RGB(255, 96, 96), t - 256u);
-        }
+        } else if (g_duo && c == K_WAVE) cc = g_mix(K_WAVE, K_ACC2, i * 240u / n);   /* (1.2.20b: the accent into the second one, left to right) */
         g_line(px, py, xx, yy, cc);
         g_line(px, py + 1, xx, yy + 1, g_mix(K_BG, cc, 120));
         px = xx;
@@ -977,7 +977,7 @@ static void rows_g(const view_t *v, int32_t x, int32_t y0, int32_t w, int32_t h,
         char b[24];
         item_text(id, b);
         row_g(x, y0 + (int32_t)i * step, w, h, item_name(id), b, top + i == c, id == G_CPU ? K_GREY : K_CYAN, f);
-        if (theme == TH_RIBBON || theme == TH_RIBBONC) { int32_t kk = knob_of(v, id); if (kk >= 0 && g_vis(y0 + (int32_t)i * step + 4, h - 8)) g_rect(x + 2, y0 + (int32_t)i * step + 4, 3, h - 8, PAL_BW ? K_WHITE : KNOB_RGB[kk]); }   /* (RIBBON: K1-K4's rows marked in their colour) */
+        if (theme == TH_RIBBON || theme == TH_RIBBONC || g_duo) { int32_t kk = knob_of(v, id); if (kk >= 0 && g_vis(y0 + (int32_t)i * step + 4, h - 8)) g_rect(x + 2, y0 + (int32_t)i * step + 4, 3, h - 8, PAL_BW ? K_WHITE : KNOB_RGB[kk]); }   /* (RIBBON: K1-K4's rows marked in their colour) */
     }
 }
 static void draw_vbox(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t id, int sel, const char *lab)
