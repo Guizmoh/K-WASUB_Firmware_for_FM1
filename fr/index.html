@@ -51,8 +51,9 @@ footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:v
 .dbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px 16px;margin:14px 0;color:var(--mut);font-size:.98rem;text-align:center}
 .dbar a{background:var(--lime);color:#10150a;font-weight:800;text-decoration:none;border-radius:10px;padding:8px 16px}
 .news{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}.news li{display:grid;grid-template-columns:62px 1fr;gap:4px 12px;align-items:start;padding:8px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;font-size:.92rem;line-height:1.45}.news .v{font:700 .85rem var(--mono);color:var(--lime);padding-top:1px}.news ul{margin:0;padding-left:16px}.news ul li{display:list-item;padding:0;border:0;background:none;font-size:inherit}.news.old li{padding:5px 12px;font-size:.86rem;color:var(--mut)}.news.old .v{color:var(--mut)}details.olds{margin-top:8px}details.olds summary{cursor:pointer;color:var(--cyan);font-size:.92rem;padding:6px 2px}@media(max-width:520px){.news li{grid-template-columns:1fr}}
+.emuimg{display:block;position:relative;margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--rule);box-shadow:0 22px 60px #000a}.emuimg img{width:100%;display:block}.emuimg .btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);box-shadow:0 8px 30px #000c}
 </style></head><body><main>
-<nav class="bar"><span class="logo">K-WA<b>SUB</b></span><span class="sp"></span><a href="#essayer">Essayer</a><a href="#installer">Installer</a><a href="manual.html">Manuel</a><a href="cheatsheet.html">Aide-mémoire</a><a href="../data.html?lang=fr"><b>Données</b></a><a href="#nouveautes">Nouveautés</a><a href="#don">Soutenir</a><a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">GitHub</a><span class="lang"><a href="../index.html" hreflang="en">EN</a> · <b>FR</b></span></nav>
+<nav class="bar"><span class="logo">K-WA<b>SUB</b></span><span class="sp"></span><a href="../emulator/index.html?lang=fr">Émulateur</a><a href="#installer">Installer</a><a href="manual.html">Manuel</a><a href="cheatsheet.html">Aide-mémoire</a><a href="../data.html?lang=fr"><b>Données</b></a><a href="#nouveautes">Nouveautés</a><a href="#don">Soutenir</a><a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">GitHub</a><span class="lang"><a href="../index.html" hreflang="en">EN</a> · <b>FR</b></span></nav>
 
 <div class="dbar"><span>K-WASUB est gratuit. S'il t'aide pour tes sons, un café aide à le faire vivre.</span><a href="https://ko-fi.com/omnipotard" target="_blank" rel="noopener">Faire un don sur Ko-fi</a></div><section class="hero"><p class="betab"><span class="beta">BÊTA 1.2.20b</span> · en cours de route : dis-moi ce que tu vois sur ton FM-1</p><img src="../docs/img/promo-fr.png" alt="K-WASUB, synthé de basses modernes pour le FM-1 : wobble, morph X/Y, FX PADS, EQ, mode SHIFT">
 <p class="src"><a href="https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/">https://guizmoh.github.io/K-WASUB_Firmware_for_FM1/</a></p>
@@ -74,9 +75,7 @@ footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:v
 
 <section class="sec" id="essayer"><h2>Essayer dans le navigateur</h2>
 <p class="lead">Le même firmware, compilé pour ton navigateur : aucun FM-1 nécessaire. Clique sur l'écran puis joue avec le clavier de l'ordinateur (touches <code>A Z E R T…</code>), la souris sur les boutons, la molette sur les potards. Le son démarre au premier appui.</p>
-<div class="emu"><div class="tabs"><span><a id="open" href="../emulator/index.html?lang=fr">ouvrir en plein écran ↗</a></span></div>
-<div class="frame"><iframe id="fr" title="Émulateur K-WASUB" loading="lazy" allow="autoplay"></iframe>
-<div class="go" id="go"><div><p style="font-size:1.1rem;margin:0 0 12px">Lance l'émulateur ici, sans rien installer</p><button class="btn p" id="start">▶ Démarrer l'émulateur</button><p style="color:var(--mut);font-size:.88rem;margin-top:12px">Il pèse moins d'1 Mo et fonctionne même hors ligne (ouvre <code>emulator/index.html</code> depuis ton dossier).</p></div></div></div></div></section>
+<a class="emuimg" href="../emulator/index.html?lang=fr"><img src="../docs/img/emulator.webp" alt="L'émulateur K-WASUB : le FM-1 dans le navigateur" loading="lazy"><span class="btn p">▶ Ouvrir l'émulateur</span></a></section>
 
 <section class="sec" id="installer"><h2>Installer sur le FM-1</h2>
 <div class="cards">
@@ -257,8 +256,5 @@ var DONATE_URL = "https://ko-fi.com/omnipotard";
 (function(){
   var d=document.getElementById("donate");
   if(DONATE_URL){d.href=DONATE_URL;d.target="_blank";d.rel="noopener";d.removeAttribute("aria-disabled");document.getElementById("dnote").hidden=true;}
-  var fr=document.getElementById("fr"),go=document.getElementById("go"),op=document.getElementById("open"),ver="index.html";
-  function load(){fr.src="../emulator/"+ver+"?lang=fr";fr.style.display="block";go.style.display="none";}
-  document.getElementById("start").onclick=load;
 })();
 </script><a class="fab" href="https://ko-fi.com/omnipotard" target="_blank" rel="noopener">☕ Soutenir K-WASUB</a></body></html>

@@ -23,6 +23,9 @@ page = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
         + head + "</style>\n</head>\n<body>" + rest + "</body>\n</html>\n")
 Path("../emulator/index.html").write_text(page)
-Path("../index.html").write_text(page.replace('"../#', '"#').replace('"../', '"'))   # the home page: the same page, from the top of the site
+home = page.replace('"../#', '"#').replace('"../', '"').replace('<div class="wrap" id="try">', '<div class="wrap">', 1)   # the home page: the site, from the top, an image of the emulator in place of it
+a = home.index("  <header>"); home = home[:a] + home[home.index("\n</div>\n\n\n<template", a) + 1:]
+a = home.index("<script>"); home = home[:a] + home[home.index("</script>", a) + 10:]
+Path("../index.html").write_text(home.replace("<title>K-WASUB Emulator</title>", "<title>K-WASUB - FM1 modern Bass firmware</title>", 1))
 print("wasm", Path(f"build/web/ksub.wasm").stat().st_size, "B; page", len(page), "B")
 PY

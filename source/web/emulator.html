@@ -97,7 +97,7 @@ button.primary { background: var(--lime); color: #11160a; border-color: var(--li
 <div class="wrap" id="try">
   <nav class="site-nav" aria-label="K-WASUB site navigation">
     <a class="brand" href="../index.html">K-WA<span>SUB</span></a>
-    <a href="../#try">Try it</a><a href="../#install">Install</a>
+    <a href="../emulator/index.html">Emulator</a><a href="../#install">Install</a>
     <a href="../manual.html">Manual</a><a href="../cheatsheet.html">Cheat sheet</a><a href="../data.html">Data</a>
     <a href="../#news">What's new</a><a href="../#don">Support</a>
     <a href="https://github.com/Guizmoh/K-WASUB_Firmware_for_FM1">GitHub</a>
@@ -214,6 +214,7 @@ footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:v
 .dbar a{background:var(--lime);color:#10150a;font-weight:800;text-decoration:none;border-radius:10px;padding:8px 16px}
 .news{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}.news li{display:grid;grid-template-columns:62px 1fr;gap:4px 12px;align-items:start;padding:8px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;font-size:.92rem;line-height:1.45}.news .v{font:700 .85rem var(--mono);color:var(--lime);padding-top:1px}.news ul{margin:0;padding-left:16px}.news ul li{display:list-item;padding:0;border:0;background:none;font-size:inherit}.news.old li{padding:5px 12px;font-size:.86rem;color:var(--mut)}.news.old .v{color:var(--mut)}details.olds{margin-top:8px}details.olds summary{cursor:pointer;color:var(--cyan);font-size:.92rem;padding:6px 2px}@media(max-width:520px){.news li{grid-template-columns:1fr}}
 
+.emuimg{display:block;position:relative;margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--rule);box-shadow:0 22px 60px #000a}.emuimg img{width:100%;display:block}.emuimg .btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);box-shadow:0 8px 30px #000c}
 </style><main>
 
 
@@ -236,6 +237,10 @@ footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:v
 <div class="card"><h3>Safe and open</h3><p>Free, open source (GPL-3.0), can be reinstalled or removed over USB, with a rescue mode. If the FM-1 stops, the screen tells you why.</p></div></div></section>
 
 
+
+<section class="sec" id="try"><h2>Try it in the browser</h2>
+<p class="lead">The same firmware, compiled for your browser: no FM-1 needed. Click the screen, then play with the computer keyboard, the mouse on the buttons, the wheel on the knobs. Sound starts at the first press.</p>
+<a class="emuimg" href="../emulator/index.html"><img src="../docs/img/emulator.webp" alt="The K-WASUB emulator: the FM-1 in your browser" loading="lazy"><span class="btn p">▶ Open the emulator</span></a></section>
 
 <section class="sec" id="install"><h2>Install on the FM-1</h2>
 <div class="cards">
@@ -556,6 +561,7 @@ startIdle();
   const note = shadow.getElementById('dnote');
   if (donate) { donate.href = 'https://ko-fi.com/omnipotard'; donate.target = '_blank'; donate.rel = 'noopener'; donate.removeAttribute('aria-disabled'); }
   if (note) note.hidden = true;
+  if (document.getElementById('lcd')) { const t = shadow.getElementById('try'); if (t) t.remove(); }   /* on the emulator page itself */
   template.replaceWith(host);
   document.querySelector('.wrap').append(host);
   /* the anchors (#install, #news, #don…) live in the shadow root: the page's own links cannot reach them, so they are followed here */
