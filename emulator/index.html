@@ -92,7 +92,7 @@ button.primary { background: var(--lime); color: #11160a; border-color: var(--li
 .site-nav .brand span { color: var(--ink); }
 @media (max-width: 760px) {
   .top { grid-template-columns: 1fr; }
-  .screen { margin: 0 auto; }
+  .screen { margin: 0 auto; order: -1; }   /* on a phone: the screen first, the controls under it */
   .lrow, .encs, .knobs { justify-content: center; }
   .btns { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 420px; margin: 0 auto; }
 }
@@ -388,9 +388,9 @@ footer{margin-top:50px;border-top:1px solid var(--rule);padding-top:18px;color:v
 <li><span class="v">0.9.31</span><div>New palettes for every theme: <b>SKY</b> (light, office-like: square windows in relief with shadows, shades of blue, the readable HYPER font) and <b>BLAZE</b> (black, greys, fluo orange, white text) · <b>LOUPE</b> on by default · FLUO GREEN RAD (CLASSIC GLOW) and SYNTHWAVE RAD recoloured, with a yellow / yellow-to-red oscillator line</div></li>
 <li><span class="v">0.9.30</span><div>Quick assign: hold <b>LFO</b>, then hold <b>OCT−</b> too: the knobs put <b>LFO 1</b> on (LFO alone: LFO 2)</div></li>
 <li><span class="v">0.9.29</span><div><b>EQ</b> redone: one band at a time (SELECT), each knob one job written on screen (K1 FREQ, K2 GAIN, K3 Q, K4 SHAPE); the curve shows where the band acts, its width and its gain</div></li>
-<li><span class="v">0.9.28</span><div><a href="data.html"><b>Data</b></a> page complete: backup / restore of your sounds, <b>WAV export</b> of a RESAMPLE recording, and <b>send a sample</b> of yours (WAV, MP3…) to OSC C</div></li>
-<li><span class="v">0.9.27</span><div><a href="data.html"><b>Data</b></a> page: <b>export as WAV</b> the portion of sound recorded with RESAMPLE</div></li>
-<li><span class="v">0.9.26</span><div>New <a href="data.html"><b>Data</b></a> page: <b>backup</b> your sound design (32 user slots, SEQ, ARP, macros, CC map, EQ, MORPH) to a .kwsub file and restore it later, over USB (Chrome / Edge)</div></li>
+<li><span class="v">0.9.28</span><div><a href="../data.html"><b>Data</b></a> page complete: backup / restore of your sounds, <b>WAV export</b> of a RESAMPLE recording, and <b>send a sample</b> of yours (WAV, MP3…) to OSC C</div></li>
+<li><span class="v">0.9.27</span><div><a href="../data.html"><b>Data</b></a> page: <b>export as WAV</b> the portion of sound recorded with RESAMPLE</div></li>
+<li><span class="v">0.9.26</span><div>New <a href="../data.html"><b>Data</b></a> page: <b>backup</b> your sound design (32 user slots, SEQ, ARP, macros, CC map, EQ, MORPH) to a .kwsub file and restore it later, over USB (Chrome / Edge)</div></li>
 <li><span class="v">0.9.25</span><div>The <b>CONTRAST</b> setting is gone: the screen is always on <b>MAX (DEEP BLACK)</b>, the only look that shows right on the FM-1</div></li>
 <li><span class="v">0.9.24</span><div><b>Screen fix</b>: BRIGHTNESS no longer sends commands to the panel (they ate the letters and hid the grey cards on the FM-1) · MAX shows the colours as drawn · the text always keeps a minimum gap from its background (grey and white palettes)</div></li>
 <li><span class="v">0.9.23</span><div><b>CLASSIC GLOW</b> replaces CLASSIC (5 themes) · default look STUDIO + RED · new <b>RAD</b> gradient palettes at the end of the list, for every theme · smaller battery icon · TECH: a much smaller picture, rows under the tiles</div></li>
@@ -635,7 +635,7 @@ makeMaster($("encs-top"));
 encs.SELECT = makeEnc($("encs-top"), "SELECT", ENC.SELECT);
 encs.PRESETS = makeEnc($("encs-bot"), "PRESETS", ENC.PRESETS);
 encs.ALGO = makeEnc($("encs-bot"), "ALGO", ENC.ALGO);
-encs.SELECT.label.textContent = "ligne"; encs.ALGO.label.textContent = "valeur"; encs.PRESETS.label.textContent = "patch";
+encs.SELECT.label.textContent = T("row", "ligne"); encs.ALGO.label.textContent = T("value", "valeur"); encs.PRESETS.label.textContent = T("sound", "son");
 ["K1", "K2", "K3", "K4"].forEach((n, i) => { encs[n] = makeEnc($("knobs"), n, ENC[n], "k"); knobLab[i] = encs[n].label; });
 
 /* ---- the 27 keys, F3 .. G5 */

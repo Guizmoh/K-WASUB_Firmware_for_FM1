@@ -87,7 +87,7 @@ button.primary { background: var(--lime); color: #11160a; border-color: var(--li
 .site-nav .brand span { color: var(--ink); }
 @media (max-width: 760px) {
   .top { grid-template-columns: 1fr; }
-  .screen { margin: 0 auto; }
+  .screen { margin: 0 auto; order: -1; }   /* on a phone: the screen first, the controls under it */
   .lrow, .encs, .knobs { justify-content: center; }
   .btns { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 420px; margin: 0 auto; }
 }
@@ -487,7 +487,7 @@ makeMaster($("encs-top"));
 encs.SELECT = makeEnc($("encs-top"), "SELECT", ENC.SELECT);
 encs.PRESETS = makeEnc($("encs-bot"), "PRESETS", ENC.PRESETS);
 encs.ALGO = makeEnc($("encs-bot"), "ALGO", ENC.ALGO);
-encs.SELECT.label.textContent = "ligne"; encs.ALGO.label.textContent = "valeur"; encs.PRESETS.label.textContent = "patch";
+encs.SELECT.label.textContent = T("row", "ligne"); encs.ALGO.label.textContent = T("value", "valeur"); encs.PRESETS.label.textContent = T("sound", "son");
 ["K1", "K2", "K3", "K4"].forEach((n, i) => { encs[n] = makeEnc($("knobs"), n, ENC[n], "k"); knobLab[i] = encs[n].label; });
 
 /* ---- the 27 keys, F3 .. G5 */
