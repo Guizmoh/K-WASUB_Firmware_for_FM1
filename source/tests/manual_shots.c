@@ -57,7 +57,7 @@ int main(void)
     {                                           /* the themes: the same screen (OSC A) in each */
         static const struct { uint8_t t, p; const char *n; } TH[] = {
             {7, 0, "t-classic"}, {0, 0, "t-glow-green"}, {0, 11, "t-glow-sky"}, {1, 0, "t-studio"}, {1, 2, "t-synthwave"}, {1, 5, "t-inverted"},
-            {1, 8, "t-fluo"}, {1, 11, "t-sky"}, {1, 12, "t-blaze"}, {1, 19, "t-rad-red"}, {2, 0, "t-pure"}, {2, 1, "t-purered"}, {2, 22, "t-rad-pink"},
+            {1, 8, "t-fluo"}, {1, 11, "t-sky"}, {1, 12, "t-blaze"}, {1, 20, "t-rad-red"}, {2, 0, "t-pure"}, {2, 1, "t-purered"}, {2, 23, "t-rad-pink"}, {6, 13, "t-violet"},
             {3, 0, "t-rack"}, {3, 1, "t-magma"}, {4, 0, "t-tech-volt"}, {4, 1, "t-tech-cyber"}, {5, 1, "t-ribbon-ice"}, {6, 0, "t-ribbon-classic"}};
         for (uint32_t i = 0; i < sizeof TH / sizeof TH[0]; i++) { look(TH[i].t, TH[i].p); goview(vnamed("OSCILLATOR A")); st(120); shot(TH[i].n); }
     }

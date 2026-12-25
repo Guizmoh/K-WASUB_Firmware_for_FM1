@@ -12,7 +12,7 @@ static uint8_t g_force = 1, g_tx;
 /* the colours: six palettes for each theme (ksub_draw.c): its own, another, SYNTHWAVE, MINT, black and white, inverted */
 enum { KC_BG, KC_PANEL, KC_LINE, KC_LIME, KC_LIMED, KC_CYAN, KC_WHITE, KC_GREY, KC_TRACK, KC_ORANGE, KC_WAVE, KC_INK, KC_MOD, KC_N };
 #define C3(r, g, b) RGB(r, g, b)
-static const uint16_t PALS[25][KC_N] = {
+static const uint16_t PALS[26][KC_N] = {
     /* CLASSIC: NEON, AMBER */
     {C3(11,18,20), C3(17,27,30), C3(40,56,60), C3(200,240,60), C3(30,40,20), C3(80,216,208), C3(236,242,242), C3(130,146,148), C3(36,52,56), C3(240,140,60), C3(200,240,60), C3(11,18,20), C3(170,140,250)},
     {C3(18,12,6), C3(30,20,10), C3(66,44,20), C3(255,170,40), C3(52,34,10), C3(255,214,140), C3(250,238,220), C3(170,140,110), C3(60,40,20), C3(255,90,60), C3(255,170,40), C3(18,12,6), C3(255,214,140)},
@@ -51,13 +51,15 @@ static const uint16_t PALS[25][KC_N] = {
     /* RIBBON (its own two): EMBER (orange, a cyan beside it, yellow, violet: on a deep navy), ICE NEON (cyan, magenta beside it) */
     {C3(28,32,46), C3(46,52,72), C3(86,98,126), C3(255,128,48), C3(104,52,26), C3(90,214,255), C3(250,251,255), C3(164,174,194), C3(58,66,88), C3(255,200,64), C3(255,128,48), C3(20,22,32), C3(196,144,255)},   /* (EMBER: a little lighter) */
     {C3(14,22,38), C3(28,40,60), C3(62,82,112), C3(80,210,255), C3(20,60,82), C3(255,96,180), C3(244,250,255), C3(140,158,182), C3(38,50,70), C3(255,200,60), C3(80,210,255), C3(14,22,38), C3(170,130,255)},   /* (ICE NEON: a little lighter) */
+    /* (1.2.21b) for every theme: VIOLET (a lavender violet on a deep indigo, a soft peach beside it) */
+    {C3(12,8,22), C3(26,18,44), C3(58,42,92), C3(176,124,255), C3(46,24,86), C3(255,176,130), C3(246,240,255), C3(160,146,190), C3(40,30,66), C3(255,206,84), C3(176,124,255), C3(12,8,22), C3(255,140,200)},
 };
 static const char *const PAL_NAME[7][2] = {{"FLUO GREEN", "TOXIC"}, {"STUDIO", "OCEAN"}, {"PURE", "PURE RED"}, {"RACK", "MAGMA"}, {"VOLT", "CYBER"}, {"EMBER", "ICE NEON"}, {"EMBER", "ICE NEON"}};
 static uint16_t kc[KC_N];
 static uint8_t theme, theme_pal, g_rad;
 static uint16_t kc_acc2;                        /* (1.2.20b) a second, soft accent: the knobs' boxes, the line of the picture */
 static uint8_t g_duo = 1;                       /* (1.2.20b) the touches of colour on (off: one colour, as before) */        /* (g_rad: a RAD palette, the gradient version of theme_pal) */
-#define NPAL_BASE 13u                           /* the palettes: 0..12, then their RAD versions 13..25 */
+#define NPAL_BASE 14u                           /* the palettes: 0..13, then their RAD versions 14..27 (1.2.21b: VIOLET, 13) */
 #define PAL_SKY 11u
 static uint16_t g_rtop, g_rbot, g_rcell;        /* RAD: the background's top and bottom, the cards' bottom */
 static uint8_t g_wgrad, g_sky, g_rflat;          /* (g_rflat: RAD, the boxes left plain) */                  /* (g_sky: SKY, office-like: square windows in relief, with a shadow) */                         /* 1: the oscillator's line yellow -> orange -> light red (SYNTHWAVE RAD) */
@@ -95,7 +97,7 @@ static void theme_set(uint32_t t, uint32_t pal)
     theme = (uint8_t)(t < 8u ? t : 0u);   /* (7: CLASSIC, GLOW's look and colours, flat) */
     g_rad = (uint8_t)(pal >= NPAL_BASE && pal < 2u * NPAL_BASE);
     theme_pal = (uint8_t)(pal < NPAL_BASE ? pal : pal < 2u * NPAL_BASE ? pal - NPAL_BASE : 0u);
-    k = theme_pal < 2u ? (theme == 0u || theme == 7u ? 15u : theme < 4u ? theme * 2u : theme == 4u ? 19u : 23u) + theme_pal : theme_pal < 9u ? 6u + theme_pal : theme_pal < 11u ? 8u + theme_pal : 10u + theme_pal;   /* (rows: 4 themes x 2, 7 for all, GLOW's 2, 2 more for all, TECH's 2, SKY and BLAZE) */
+    k = theme_pal < 2u ? (theme == 0u || theme == 7u ? 15u : theme < 4u ? theme * 2u : theme == 4u ? 19u : 23u) + theme_pal : theme_pal < 9u ? 6u + theme_pal : theme_pal < 11u ? 8u + theme_pal : theme_pal < 13u ? 10u + theme_pal : 25u;   /* (rows: 4 themes x 2, 7 for all, GLOW's 2, 2 more for all, TECH's 2, SKY and BLAZE) */
     con = g_con && theme_pal != PAL_SKY && !(theme >= 5u && theme <= 6u && theme_pal < 2u);   /* (SKY, and RIBBON's EMBER and ICE NEON, keep their own lighter grounds) */
     for (i = 0; i < KC_N; i++) kc[i] = con ? con_px(PALS[k][i], PALS[k][KC_BG], PALS[k][KC_WHITE]) : PALS[k][i];   /* (SKY keeps its pale blue) */
     g_rtop = g_mix(kc[KC_BG], kc[KC_LIME], 110); g_rbot = g_mix(kc[KC_BG], kc[KC_CYAN], 110); g_rcell = g_mix(kc[KC_BG], kc[KC_CYAN], 60);

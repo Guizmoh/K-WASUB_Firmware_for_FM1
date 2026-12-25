@@ -2,7 +2,7 @@
 
 [English](../docs/SPECIFICATIONS.md) · **Français**
 
-Synthé de basses modernes pour le M-VAVE FM-1 (JieLi AC79, deux cœurs, sans FPU). Dernière mise à jour : **1.2.20b (BÊTA)**, testée sur le FM-1 (matériel), dans l’émulateur et par des tests automatiques (le détail des versions récentes est dans SPECIFICATIONS.md).
+Synthé de basses modernes pour le M-VAVE FM-1 (JieLi AC79, deux cœurs, sans FPU). Dernière mise à jour : **1.2.21b (BÊTA)**, testée sur le FM-1 (matériel), dans l’émulateur et par des tests automatiques (le détail des versions récentes est dans SPECIFICATIONS.md).
 Ce document dit où en est le projet : ce qui est fait, ce qui est à vérifier, ce qui reste, et des idées pour aller plus loin.
 
 ## 1. Vision
@@ -18,12 +18,12 @@ Ce document dit où en est le projet : ce qui est fait, ce qui est à vérifier,
 |---|---|---|
 | Moteurs | 9 moteurs par oscillateur (analog, 808 / kick bass (1.0.27), CS, wavetable, FM 4 opérateurs à 8 algorithmes (1.0.28), GROWL et ADDITIVE (1.0.29), phase dist, hard sync), chacun avec un 4e réglage (FOLD ; CS : RING, 808 : CLICK, FM : ALGO, GROWL : TYPE, ADDITIVE : REGISTER) ; SUPER, WAVEFOLDER et VOCAL retirés en 1.0.26 | 1.0.26 |
 | Oscillateurs | A + B (ADD, RING, X-MOD, SYNC), sub, bruit, **OSC C sample** (10 sons, 5 textures, boucle / une fois, vitesse) | 0.9.9-4 |
-| Filtre | 7 caractères (LP24, LP12, BAND, HIGH, NOTCH, VOWEL, COMB), drive, mod par enveloppe, clavier, vélocité | ≤ 0.9 |
+| Filtre | 9 caractères (LP24, LP12, BAND, HIGH, NOTCH, VOWEL, COMB, DIODE, BAND 24), drive, mod par enveloppe, clavier, vélocité | ≤ 0.9 |
 | Modulation | 3 enveloppes, 3 LFO calés sur le tempo (le 3e global, quel que soit le patch) (grille ronde en option), STEP FX (16 motifs), matrice 4 slots, 4 MACROS × 4 cibles | ≤ 0.9 |
 | Effets | Saturation, compresseur + PUMP, bitcrush, chorus, phaser, delay (4 types), reverb (4 types), glue, sub boost, **EQ 4 bandes** | 0.9.3 → 0.9.9-3 |
 | Master | **DEEP BASS** (shelf +4 / +7 dB sous 90 Hz), **limiteur toujours actif**, **AUTO LEVEL** (normaliseur) | 0.9.10 |
 | Voix | Mono, legato, poly 4, glide avec durée | ≤ 0.9 |
-| Presets | 97 sons d'usine par style, 32 emplacements utilisateur, favoris, UNDO / REDO | ≤ 0.9 |
+| Presets | 123 sons d'usine par style, 32 emplacements utilisateur, favoris, UNDO / REDO | ≤ 0.9 |
 | SEQ / ARP / MIDI | SEQ BASS (16 patterns jusqu'à 64 pas, probabilité et conditions de déclenchement par pas, 0.9.47), ARP (5 modes), MIDI : learn, clock in/out, start/stop, program change | ≤ 0.9.8 |
 
 ### Jeu et workflow

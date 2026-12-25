@@ -38,7 +38,7 @@ enum {
 enum { E_ANALOG, E_CS, E_WAVE, E_FM, E_PHASE, E_GONE5, E_SYNC, E_GONE7, E_KICK, E_GROWL, E_ADD };   /* (1.0.26: FOLD and VOCAL gone; the numbers kept, saved sounds move: patch_sanitize) */
 #define NENGO 9u
 static const uint8_t ENG_ORDER[NENGO] = {E_ANALOG, E_KICK, E_CS, E_WAVE, E_FM, E_GROWL, E_ADD, E_PHASE, E_SYNC};   /* the engines the knob walks */
-enum { FT_LP24, FT_LP12, FT_BP, FT_HP, FT_NOTCH, FT_VOWEL, FT_COMB, NFT };
+enum { FT_LP24, FT_LP12, FT_BP, FT_HP, FT_NOTCH, FT_VOWEL, FT_COMB, FT_DIODE, FT_BP24, NFT };   /* (1.2.21b: DIODE, BAND 24, at the end: the sounds keep theirs) */
 enum { D_OFF, D_CUT, D_RES, D_PITCH, D_AP1, D_AP2, D_BP1, D_BP2, D_ALVL, D_BLVL, D_XMOD, D_DRV, D_AMP, D_SUB, D_NOISE,
        D_WOB, D_AP3, D_BP3, D_APIT, D_BPIT, D_NCOL, D_FENV, D_L2DEP,
        D_L1RATE, D_L2RATE, D_GATE, D_DRAMT, D_DRMIX, D_CRBITS, D_CRRATE, D_CRMIX, D_CHRATE, D_CHDEP, D_CHMIX,   /* global: */
@@ -82,7 +82,7 @@ static const char *const L_SUBW[] = {"SINE", "TRI", "SQUARE", "PULSE"};
 static const char *const L_SUBO[] = {"-2 OCT", "-1 OCT", "0 OCT"};
 static const char *const L_ROUTE[] = {"FILTER", "DIRECT"};
 static const char *const L_XMODE[] = {"ADD", "RING", "X-MOD", "SYNC"};   /* SYNC: B restarts with A */
-static const char *const L_FT[NFT] = {"LP 24", "LP 12", "BAND", "HIGH", "NOTCH", "VOWEL", "COMB"};
+static const char *const L_FT[NFT] = {"LP 24", "LP 12", "BAND", "HIGH", "NOTCH", "VOWEL", "COMB", "DIODE", "BAND 24"};
 static const char *const L_SHAPE[] = {"SINE", "TRI", "SAW DN", "SAW UP", "SQUARE", "S&H", "WUB", "STEPS", "DRIFT"};
 static const char *const L_DIV[16] = {"4 BAR", "2 BAR", "1 BAR", "1/2", "1/4D", "1/2T", "1/4", "1/8D", "1/4T", "1/8", "1/8T",
                                       "1/16", "1/16T", "1/32", "1/32T", "1/64"};
@@ -538,6 +538,13 @@ static const preset_t FACTORY[] = {
        AE_D, 95, AE_S, 10, AE_R, 85, SM_SEL, 18, SM_LVL, 30, RV_ON, 1, RV_SIZE, 100, RV_MIX, 35),
     PR("INIT SYNTH", SY, V_MODE, VM_POLY, A_OCT, 1, F_CUT, 90, AE_R, 65),
 #undef SY
+    /* (1.2.21b) after all the others, so that every sound keeps its number: the two new filters */
+    PR("DIODE ACID", MS_VOL, 80, P_STYLE, 3, A_ENG, E_ANALOG, A_P1, 85, S_LVL, 35, F_TYPE, FT_DIODE, F_CUT, 50, F_RES, 105,
+       F_ENV, 62, FE_D, 42, FE_S, 0, AE_D, 50, AE_S, 85, V_MODE, VM_LEGATO, V_GLIDE, 25, DR_ON, 1, DR_TYPE, 1,
+       DR_AMT, 40, DL_ON, 1, DL_TIME, 10, DL_MIX, 18),
+    PR("TIGHT WOBBLE", MS_VOL, 90, P_STYLE, 2, A_ENG, E_CS, A_P1, 14, A_P2, 62, A_P3, 22, B_ENG, E_ANALOG, B_P1, 85, B_LVL, 70, B_FINE, -10,
+       S_LVL, 95, F_TYPE, FT_BP24, F_CUT, 50, F_RES, 60, F_DRV, 40, L1_SHP, 0, L1_DIV, 9, L1_DEP, 55, L1_DST, D_CUT, L1_TRIG, 1,
+       DR_ON, 1, DR_AMT, 45, DR_MIX, 70, M1_SRC, SR_WHEEL, M1_DST, D_WOB, M1_AMT, 40, OT_AMT, 40),
 };
 #define NFACTORY (sizeof FACTORY / sizeof FACTORY[0])
 

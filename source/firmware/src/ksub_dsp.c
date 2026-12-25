@@ -898,7 +898,7 @@ static void cut_glide(void)                     /* (once per control block, befo
 }
 static inline int32_t q8to15(int32_t q8) { return q8 + (q8 >> 7); }
 
-static const int8_t FT_MIX[5][5] = {{0, 0, 0, 0, 1}, {0, 0, 1, 0, 0}, {0, 2, -2, 0, 0}, {1, -4, 6, -4, 1}, {1, -2, 2, 0, 0}};
+static const int8_t FT_MIX[7][5] = {{0, 0, 0, 0, 1}, {0, 0, 1, 0, 0}, {0, 2, -2, 0, 0}, {1, -4, 6, -4, 1}, {1, -2, 2, 0, 0}, {0, 0, 0, 1, 0}, {0, 0, 4, -8, 4}};   /* (1.2.21b: DIODE out of the third stage, BAND 24) */
 
 /* one voice, one control block, added into acc */
 static void voice_block(voice_t *v, int32_t *acc)
@@ -1042,9 +1042,10 @@ static void voice_block(voice_t *v, int32_t *acc)
     res = pv(LKB(PB_RES, P[F_RES]), m[D_RES]) >> 8;
     drv = pv(LKB(PB_DRV, P[F_DRV]), m[D_DRV]) >> 8;
     gain = 4096 + drv * 160;
-    if (ft <= FT_NOTCH) {
-        const int8_t *c = FT_MIX[ft];
-        int32_t k = res * 125, comp = ft <= FT_LP12 || ft == FT_NOTCH ? 4096 + (k >> 1) : 4096,   /* (NOTCH too: it lost ~7.5 dB at RES 100; 1.0.47) */ x0 = cut >> 7;
+    if (ft <= FT_NOTCH || ft >= FT_DIODE) {
+        const int8_t *c = FT_MIX[ft <= FT_NOTCH ? ft : ft - 2u];
+        const int dio = ft == FT_DIODE;         /* (DIODE: each stage saturates, the acid box's squelch) */
+        int32_t k = res * 125, comp = ft <= FT_LP12 || ft == FT_NOTCH || dio ? 4096 + (k >> 1) : 4096,   /* (NOTCH too: it lost ~7.5 dB at RES 100; 1.0.47) */ x0 = cut >> 7;
         g_t = KS_CUT_G[x0] + (((KS_CUT_G[x0 + 1] - KS_CUT_G[x0]) * (cut & 127)) >> 7);
         if (res > 56) { int32_t cap = 60493 - (res - 56) * 120; if (g_t > cap) g_t = cap; }   /* (the top of the cutoff with a high RESONANCE: the ladder rang at fs/2, a 22 kHz crackle at a note's filter-envelope peak; 1.0.41) */
         if (!v->g) v->g = g_t;
@@ -1055,6 +1056,7 @@ static void voice_block(voice_t *v, int32_t *acc)
             v->g += dg;
             u = sat15(((x * comp) >> 12) - (int32_t)(((int64_t)v->y4 * k) >> 12));
             v->y1 += (int32_t)(((int64_t)(u - v->y1) * v->g) >> 16);
+            if (dio) v->y1 = sat15(v->y1 + (v->y1 >> 1)) * 2 / 3;
             v->y2 += (int32_t)(((int64_t)(v->y1 - v->y2) * v->g) >> 16);
             v->y3 += (int32_t)(((int64_t)(v->y2 - v->y3) * v->g) >> 16);
             v->y4 += (int32_t)(((int64_t)(v->y3 - v->y4) * v->g) >> 16);

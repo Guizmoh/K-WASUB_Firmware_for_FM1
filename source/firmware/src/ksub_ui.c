@@ -97,9 +97,9 @@ static const uint8_t PAGE_V0[NPAGE + 1] = {0, 2, 7, 9, 13, 18, 23, 27, 30};   /*
 #define V_GROOVE 12u
 #define V_ARP 26u
 static const char *const FX_TITLE[NFXV] = {"DIRT", "SPACE", "DYNAMICS", "EQ", "MASTER"};
-static const char *const FT_TITLE[NFT] = {"DARK EDGE", "SOFT EDGE", "BAND RAZOR", "THIN AIR", "HOLLOW", "TALK BOX", "METAL COMB"};
+static const char *const FT_TITLE[NFT] = {"DARK EDGE", "SOFT EDGE", "BAND RAZOR", "THIN AIR", "HOLLOW", "TALK BOX", "METAL COMB", "ACID DIODE", "TIGHT BAND"};
 static const char *const FT_SUB[NFT] = {"LOW PASS \xB7 24 dB", "LOW PASS \xB7 12 dB", "BAND PASS \xB7 12 dB", "HIGH PASS \xB7 24 dB",
-                                        "NOTCH \xB7 12 dB", "FORMANT \xB7 A E I O U", "COMB \xB7 TUNED BY CUTOFF"};
+                                        "NOTCH \xB7 12 dB", "FORMANT \xB7 A E I O U", "COMB \xB7 TUNED BY CUTOFF", "LOW PASS \xB7 18 dB \xB7 DIODE", "BAND PASS \xB7 24 dB"};
 
 /* ---- state */
 #define NUSER 32u
@@ -1186,14 +1186,14 @@ static int8_t mu_base[NMU], mu_tgt[NMU];
 static uint8_t mu_amt, mu_lock, wob_rcp;
 static void mu_draw(void)
 {
-    static const uint8_t FT[5] = {FT_LP24, FT_LP12, FT_BP, FT_VOWEL, FT_COMB};
+    static const uint8_t FT[6] = {FT_LP24, FT_LP12, FT_BP, FT_VOWEL, FT_COMB, FT_DIODE};
     uint32_t i;
     for (i = 0; i < NMU; i++) {
         uint32_t id = MU[i].id, r = ui_rnd();
         int32_t b = mu_base[i] = patch[id], t;
         if ((MU[i].grp & mu_lock) || (id == B_ENG && !patch[B_LVL]) || (id == DR_AMT && !patch[DR_ON])) { mu_tgt[i] = (int8_t)b; continue; }
         if (id == A_ENG || id == B_ENG) t = ENG_ORDER[r % NENGO];
-        else if (id == F_TYPE) t = FT[r % 5u];
+        else if (id == F_TYPE) t = FT[r % 6u];
         else {                                  /* (halfway between here and anywhere in its range: near, not lost) */
             t = MU[i].lo + (int32_t)(r % (uint32_t)(MU[i].hi - MU[i].lo + 1));
             if (PD[id].fmt != FM_LIST && id != L1_DIV) t = (t + b) / 2;
@@ -2577,7 +2577,7 @@ static void item_text(uint32_t id, char *b)
         case G_L3_SYNC: lk_text(L1_SYNC, v, b); break;
         case G_OCT: fmt_s(b, v - 3); break;
         case G_THEME: { static const char *const TN[8] = {"CLASSIC GLOW", "RIBBON CLASSIC", "STUDIO", "PURE", "RACK", "TECH", "RIBBON", "CLASSIC"}; str_cat(b, TN[(uint32_t)v % 8u]); break; }
-        case G_PAL: { static const char *const PN[11] = {"SYNTHWAVE", "MINT", "BLACK / WHITE", "INVERTED", "RED", "ICE", "FLUO", "PINK", "GOLD", "SKY", "BLAZE"}; int32_t q = v >= (int32_t)NPAL_BASE ? v - (int32_t)NPAL_BASE : v; str_cat(b, q < 2 ? PAL_NAME[set.theme % 7u][q] : PN[(q - 2) % 11]); if (v >= (int32_t)NPAL_BASE) str_cat(b, " RAD"); break; }
+        case G_PAL: { static const char *const PN[12] = {"SYNTHWAVE", "MINT", "BLACK / WHITE", "INVERTED", "RED", "ICE", "FLUO", "PINK", "GOLD", "SKY", "BLAZE", "VIOLET"}; int32_t q = v >= (int32_t)NPAL_BASE ? v - (int32_t)NPAL_BASE : v; str_cat(b, q < 2 ? PAL_NAME[set.theme % 7u][q] : PN[(q - 2) % 12]); if (v >= (int32_t)NPAL_BASE) str_cat(b, " RAD"); break; }
         case G_GRID: str_cat(b, v ? "STRAIGHT" : "ALL (T, D)"); break;
         case G_CLICK: str_cat(b, v == 2 ? "WHILE PLAYING" : v ? "WHILE RECORDING" : "OFF"); break;   /* (1.2.11b: the id was PRESETS ALL / FAVORITES, kept on K2 in the lists) */
         case G_ACCEL: str_cat(b, v == 3 ? "ULTRA" : v == 2 ? "FAST" : v ? "ON" : "OFF"); break;
@@ -4074,6 +4074,20 @@ static void app_init(void)
     if (set.askv == 15u) { set.mclk |= 2u; set.askv = 16; set_dirty = 1; set_ms = fm1_ms; }
     if (set.askv == 16u) { set.click = 1; set.askv = 17; set_dirty = 1; set_ms = fm1_ms; }   /* (1.2.11b: the METRONOME while recording, once) */
     if (set.askv == 17u) { set.zoom = 1; font_set(set.font, set.zoom); set.askv = 18; set_dirty = 1; set_ms = fm1_ms; }   /* (1.2.12b: the LOUPE on, once, for everyone: the hints and subtitles grow with it) */   /* (1.2.4b: MIDI OUT sends the keys, once) */
+    if (set.askv == 18u) {                      /* (1.2.21b: two factory presets at the end, a 14th palette after BLAZE: the user slots' favourites and MORPH codes move 2 on, the RAD palettes 1 on, once) */
+        const int32_t nf = (int32_t)NFACTORY - 2, nn = 2;
+        int32_t i;
+        for (i = nf + (int32_t)NUSER - 1 + nn; i >= nf; i--) {
+            int32_t f = i - nn, on = f >= nf && (*fav_b((uint32_t)f) >> (f & 7) & 1u);
+            uint8_t *b = fav_b((uint32_t)i);
+            *b = (uint8_t)((*b & ~(1u << (i & 7))) | (on ? 1u << (i & 7) : 0u));
+        }
+        for (i = 0; i < 4; i++) if (perf.mx_pre[i] >= MX_VAR + (uint32_t)nf && perf.mx_pre[i] < MX_VAR + (uint32_t)nf + NUSER) perf.mx_pre[i] = (uint8_t)(perf.mx_pre[i] + nn);
+        if (perf.ab_pre >= MX_VAR + (uint32_t)nf && perf.ab_pre < MX_VAR + (uint32_t)nf + NUSER) perf.ab_pre = (uint8_t)(perf.ab_pre + nn);
+        if (set.pal >= 13u && set.pal < 26u) { set.pal = (uint8_t)(set.pal + 1u); theme_set(set.theme, set.pal); }
+        perf_touch();
+        set.askv = 19; set_dirty = 1; set_ms = fm1_ms;
+    }
     load_preset(set.bank, set.idx);
     if (set.asave && work.magic == WK_MAGIC && work.sum == wk_sum() && work.bank == set.bank && work.idx == set.idx) {   /* AUTOSAVE: the sound as it was left */
         int8_t p[NP_MAX];

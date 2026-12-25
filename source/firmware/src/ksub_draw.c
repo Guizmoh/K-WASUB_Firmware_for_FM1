@@ -190,6 +190,8 @@ static void vis_filter(int32_t x, int32_t y, int32_t w, int32_t h)
         switch (ft) {
         case FT_LP24: db = o > 0 ? -24 * o : 0; db += b; break;
         case FT_LP12: db = o > 0 ? -12 * o : 0; db += b; break;
+        case FT_DIODE: db = o > 0 ? -18 * o : 0; db += b; break;
+        case FT_BP24: db = -24 * ao + b; break;
         case FT_HP: db = o < 0 ? 24 * o : 0; db += b; break;
         case FT_BP: db = -12 * ao + b; break;
         case FT_NOTCH: db = ao < 77 ? -36 * 256 + 36 * 256 * ao / 77 : 0; break;
@@ -996,7 +998,7 @@ static void draw_cell(const view_t *v, int32_t x, int32_t y, int32_t w, int32_t 
 {
     char b[24];
     const char *tag = mod_tag(id);
-    int32_t k = knob_of(v, id);
+    int32_t k = knob_of(v, id), tw;
     if (!g_vis(y, h)) return;
     item_text(id, b);
     g_box(x, y, w, h, sel ? K_LIMED : K_PANEL, sel ? K_LIME : K_LINE);
@@ -1006,20 +1008,21 @@ static void draw_cell(const view_t *v, int32_t x, int32_t y, int32_t w, int32_t 
         g_rect(x + 5, y + 5, 5, 5, PAL_BW ? K_WHITE : KNOB_RGB[k]);
         g_text(T_XS, x + 13, y + 4, kn, K_GREY);
     }
-    if (tag) {
-        int32_t tw = g_text_w(T_XS, tag) + 6;
-        g_box(x + w - tw - 3, y + 3, tw, 10, K_MOD, K_MOD);
-        g_text(T_XS, x + w - tw, y + 4, tag, K_INK);
-    }
+    tw = tag ? g_text_w(T_XS, tag) + 6 : 0;
     if (h < 50) text_in(T_XS, x + (k >= 0 ? 26 : 5), y + 4, w - (k >= 0 ? 30 : 8), item_sname(id), K_GREY);   /* (the short cell: name, value, bar in 44 px) */
     else text_in(T_XS, x + 5, y + 16, w - 10, item_sname(id), K_GREY);   /* (1.2.14b: CHAIN PLACE, CLEAR PATTERN... kept in) */
+    if (tag) {                                  /* (1.2.21b: in a short cell, the MOD tag at the end of the bar, no longer over the name) */
+        int32_t ty = h < 50 ? y + h - 12 : y + 3;
+        g_box(x + w - tw - 3, ty, tw, 10, K_MOD, K_MOD);
+        g_text(T_XS, x + w - tw, ty + 1, tag, K_INK);
+    }
     {                                           /* (too long even small: cut, with a dot) */
         const ks_font_t *f = g_fit(T_M, b, w - 9);
         uint32_t n = str_len(b);
         while (n > 2u && g_text_w(f, b) > w - 9) { b[--n] = 0; b[n - 1u] = '.'; }
         g_text(f, x + 5, y + (h < 50 ? 16 : 27), b, sel ? K_LIME : K_WHITE);
     }
-    g_vbar(x + 5, y + h - (h < 50 ? 8 : 9), w - 10, 4, item_frac(id), sel ? K_LIME : K_CYAN);
+    g_vbar(x + 5, y + h - (h < 50 ? 8 : 9), w - 10 - (h < 50 && tw ? tw + 3 : 0), 4, item_frac(id), sel ? K_LIME : K_CYAN);
 }
 
 /* the foot: what the knobs do, as many as fit */
